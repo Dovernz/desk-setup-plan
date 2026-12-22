@@ -340,7 +340,7 @@
       </div>
       <div class="w-full flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1.5 border-t border-[var(--card-border)]">
         <div class="flex flex-wrap items-center gap-2 text-[#0ea5e9] font-medium">
-          <span>Màn 1</span>
+          <span>Màn 1 <small style="opacity:.8">(24″)</small></span>
           <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Vị trí
             <input id="m1Pos" type="range" min="18" max="98" value="42" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
             <span id="m1PosReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">42cm</span>
@@ -355,7 +355,7 @@
           </label>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[#0ea5e9] font-medium">
-          <span>Màn 2</span>
+          <span>Màn 2 <small style="opacity:.8">(24″)</small></span>
           <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Vị trí
             <input id="m2Pos" type="range" min="25" max="185" value="70" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
             <span id="m2PosReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">70cm</span>
@@ -454,14 +454,14 @@
         <rect id="arm1Clamp" x="55" y="246" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
         <g id="m1Root">
           <g id="m1Group" transform="rotate(-12 82 183)">
-            <rect x="78" y="152" width="8" height="62" rx="2" fill="#0ea5e9" opacity="0.95" />
+            <rect x="78" y="123.5" width="8" height="119" rx="2" fill="#0ea5e9" opacity="0.95" />
             <g id="lb1Group" class="hidden">
               <path id="lb1Back" d="M 78 160 L 42 146 L 42 220 L 78 206 Z" fill="#fef08a" opacity="0.28" />
               <path d="M 86 156 L 195 128 L 195 238 L 86 210 Z" fill="url(#lampGlow)" />
               <rect x="85" y="160" width="4" height="46" rx="1.5" fill="#facc15" />
             </g>
           </g>
-          <text id="m1Label" x="95" y="185" font-size="11" font-weight="600" fill="#e0f2fe">Màn 1</text>
+          <text id="m1Label" x="95" y="185" font-size="11" font-weight="600" fill="#e0f2fe">Màn 1 (24″)</text>
         </g>
 
         <!-- ARM 2 & Màn 2 (ngàm kẹp tách riêng, tay arm co duỗi) -->
@@ -470,14 +470,14 @@
         <rect id="arm2Clamp" x="209" y="53" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
         <g id="m2Root">
           <g id="m2Group" transform="rotate(8 214 79)">
-            <rect x="176" y="75" width="76" height="8" rx="2" fill="#0ea5e9" opacity="0.95" />
+            <rect x="154.5" y="75" width="119" height="8" rx="2" fill="#0ea5e9" opacity="0.95" />
             <g id="lb2Group" class="hidden">
               <path id="lb2Back" d="M 186 75 L 172 44 L 256 44 L 242 75 Z" fill="#fef08a" opacity="0.28" />
               <path d="M 180 83 L 148 188 L 280 188 L 248 83 Z" fill="url(#lampGlow)" />
               <rect x="186" y="82" width="56" height="4" rx="1.5" fill="#facc15" />
             </g>
           </g>
-          <text id="m2Label" x="214" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#e0f2fe">Màn 2</text>
+          <text id="m2Label" x="214" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#e0f2fe">Màn 2 (24″)</text>
         </g>
 
         <!-- Vùng sáng & đèn tương tác (chế độ kẹp bàn) -->
@@ -508,7 +508,7 @@
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
       <span><strong class="text-[var(--success)]">●</strong> Thoáng đẹp</span>
       <span><strong class="text-[var(--error)]">●</strong> Trùng ARM / dây kéo rèm</span>
-      <span><strong class="text-[#0ea5e9]">■</strong> 2 ARM màn hình</span>
+      <span><strong class="text-[#0ea5e9]">■</strong> 2 ARM &amp; màn 24″ (rộng ≈ 54 cm)</span>
     </div>
   
       </div>
