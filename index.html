@@ -299,6 +299,12 @@
           <button id="btn200" onclick="setLen(200)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">200cm</button>
           <button id="btn240" onclick="setLen(240)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">240cm</button>
         </div>
+        <div class="flex items-center gap-1" role="group" aria-label="Chiều sâu cánh 110cm">
+          <span class="text-[var(--muted-foreground)] font-medium">Sâu 110:</span>
+          <button id="btnD50" onclick="setShortDepth(50)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">50cm</button>
+          <button id="btnD55" onclick="setShortDepth(55)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">55cm</button>
+          <button id="btnD60" onclick="setShortDepth(60)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">60cm</button>
+        </div>
         <div class="flex items-center gap-1">
           <button id="modeSplit" onclick="setLampMode('split')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--success)] text-white font-medium transition">Luna DL01 (2 cánh 180°)</button>
           <button id="modeDual" onclick="setLampMode('dual')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">2 Đèn treo màn (LB01)</button>
@@ -417,7 +423,7 @@
               fill="#5c3d2e" stroke="#2d1c14" stroke-width="2" />
 
         <!-- Nhãn kích thước bàn -->
-        <text x="116" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="#f5ede6">110 x 50</text>
+        <text id="deskShortLabel" x="127" y="218" text-anchor="middle" font-size="12" font-weight="600" fill="#f5ede6">110 x 60</text>
         <text id="deskLongLabel" x="336" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#f5ede6">200 x 40 cm</text>
 
         <!-- Đường đo cánh dài -->
@@ -429,8 +435,8 @@
         <text id="dim40Text" x="522" y="107" text-anchor="start" font-size="12" fill="var(--muted-foreground)">40 cm</text>
 
         <!-- Đường đo chiều sâu 50cm -->
-        <line x1="61" y1="312" x2="171" y2="312" stroke="var(--muted-foreground)" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)" />
-        <text x="116" y="326" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">50 cm</text>
+        <line id="dimShortLine" x1="61" y1="312" x2="193" y2="312" stroke="var(--muted-foreground)" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)" />
+        <text id="dimShortText" x="127" y="326" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">60 cm</text>
 
         <!-- Giường: cách tường cửa sổ 120cm => y = 50 + 120*2.2 = 314! -->
         <!-- Kệ đầu giường dày 20cm = 44px => x = 52..96 -->
@@ -439,14 +445,14 @@
         <text x="336" y="342" text-anchor="middle" font-size="13" font-weight="600" fill="var(--foreground)">GIƯỜNG NGỦ (cách tường cửa sổ 120 cm • kệ đầu giường 20 cm)</text>
 
         <!-- Khoảng trống thực tế 76cm giữa mép bàn 40cm (y=147) và giường (y=314) -->
-        <rect x="171" y="147" width="330" height="167" fill="var(--success)" opacity="0.06" />
+        <rect id="legroomRect" x="193" y="147" width="308" height="167" fill="var(--success)" opacity="0.06" />
         <line x1="336" y1="150" x2="336" y2="311" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="4,3" marker-start="url(#arrWarn)" marker-end="url(#arrWarn)" />
         <rect x="262" y="218" width="148" height="24" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1" />
         <text x="336" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">Hở 76 cm (chỗ ngồi)</text>
 
         <!-- Ghế ngồi tượng trưng -->
-        <circle cx="220" cy="200" r="24" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4,2" />
-        <text x="220" y="204" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">Ghế</text>
+        <circle id="chairCircle" cx="242" cy="200" r="24" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4,2" />
+        <text id="chairText" x="242" y="204" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">Ghế</text>
 
         <!-- ARM 1 & Màn 1 (ngàm kẹp tách riêng, tay arm co duỗi) -->
         <polyline id="arm1Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
@@ -566,15 +572,15 @@
               <path id="uFrameRails" d="M 69 67 L 493 67 L 493 139 L 163 139 L 163 293 L 69 293 Z"
                     fill="none" stroke="#64748b" stroke-width="4" stroke-linejoin="round" opacity="0.9" />
               <!-- Thanh giằng nối góc L -->
-              <line x1="69" y1="139" x2="163" y2="139" stroke="#64748b" stroke-width="3" stroke-dasharray="4,2" />
+              <line id="uCrossBrace" x1="69" y1="139" x2="185" y2="139" stroke="#64748b" stroke-width="3" stroke-dasharray="4,2" />
               <!-- Chân sắt -->
               <rect x="65" y="63" width="10" height="10" rx="1" fill="#94a3b8" />
               <rect x="65" y="287" width="10" height="10" rx="1" fill="#94a3b8" />
-              <rect x="157" y="287" width="10" height="10" rx="1" fill="#94a3b8" />
-              <rect x="157" y="133" width="10" height="10" rx="1" fill="#94a3b8" />
+              <rect id="uLegShortBot" x="179" y="287" width="10" height="10" rx="1" fill="#94a3b8" />
+              <rect id="uLegInner" x="179" y="133" width="10" height="10" rx="1" fill="#94a3b8" />
               <rect id="uLegRightTop" x="487" y="63" width="10" height="10" rx="1" fill="#94a3b8" />
               <rect id="uLegRightBot" x="487" y="133" width="10" height="10" rx="1" fill="#94a3b8" />
-              <text x="116" y="311" text-anchor="middle" font-size="9" fill="#94a3b8">Khung sắt gầm bàn</text>
+              <text id="uFrameLbl" x="127" y="311" text-anchor="middle" font-size="9" fill="#94a3b8">Khung sắt gầm bàn</text>
             </g>
 
             <!-- Vùng hở chân 76cm & Giường ngủ -->
@@ -584,8 +590,8 @@
 
             <rect id="uLegroom" x="171" y="150" width="330" height="160" fill="#16a34a" opacity="0.05" />
             <rect id="uKneeZone" x="171" y="152" width="120" height="82" rx="6" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" />
-            <text x="231" y="191" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">Vùng đầu gối / Ghế</text>
-            <text x="231" y="205" text-anchor="middle" font-size="9.5" fill="#16a34a">(hở chân 76 cm)</text>
+            <text id="uKneeLbl1" x="253" y="191" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">Vùng đầu gối / Ghế</text>
+            <text id="uKneeLbl2" x="253" y="205" text-anchor="middle" font-size="9.5" fill="#16a34a">(hở chân 76 cm)</text>
 
             <!-- Khay / máng đi dây gầm bàn CM03 / CM02 -->
             <g id="uTrays">
@@ -623,6 +629,12 @@
               <text id="uArm2Lbl" x="215" y="48" text-anchor="middle" font-size="10" font-weight="600" fill="#7dd3fc">ARM 2 (loop)</text>
             </g>
 
+            <!-- Khoảng thoáng từ cạnh trong PC tới mép bàn phía ghế ngồi -->
+            <g id="uClearGroup">
+              <line id="uClearLine" x1="122" y1="246" x2="191" y2="246" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="3,2" />
+              <text id="uClearText" x="156" y="241" text-anchor="middle" font-size="9" font-weight="700" fill="#4ade80">Thoáng 33cm</text>
+            </g>
+
             <!-- Cục PC (22 x 44 x 46 cm) -->
             <g id="uPcGroup">
               <rect id="uPcStand" x="0" y="0" width="0" height="0" rx="5" fill="#16a34a" fill-opacity="0.16" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,2" />
@@ -640,7 +652,7 @@
         </div>
 
         <div class="under-notes">
-          <div><strong>• Hướng lắp PC dưới cánh 110×50:</strong> Treo sát tường trái phía dưới ổ cắm Y=50cm để né ổ điện, rèm/dây kéo và chừa thoáng đầu gối ở góc L.</div>
+          <div><strong>• Hướng lắp PC dưới cánh <span id="noteShortDepth">110×60</span>:</strong> Treo sát tường trái phía dưới ổ cắm Y=50cm để né ổ điện, rèm/dây kéo và chừa thoáng đầu gối ở góc L.</div>
           <div><strong>• Dây nguồn &amp; Màn 1 siêu gọn:</strong> Do PC sát ổ điện &amp; ARM 1; dây Màn 2 đi dọc máng CM02→CM03 sang cánh dài (tính theo 200cm hay 240cm).</div>
           <div><strong>• Gán arm 1 đoạn + service loop:</strong> Dùng velcro + bọc lưới sleeve dọc phần arm kẹp được, chừa <strong>loop 15–20cm</strong> ở khớp xoay và tách riêng dây nguồn/tín hiệu.</div>
         </div>
@@ -653,6 +665,7 @@
     const SCALE = 2.2;
     const X0 = 61, Y0 = 59, MAX_ARM_REACH = 58;
     let deskLen = 200;
+    let shortDepth = 60;
     let edge = 'long';
     let lampMode = 'split';
     let arm1Dist = 0, arm2Dist = 0;
@@ -761,11 +774,34 @@
       else updateLamp();
     }
 
+    function setShortDepth(d) {
+      shortDepth = d;
+      const active = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition';
+      const idle = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition';
+      document.getElementById('btnD50').className = d === 50 ? active : idle;
+      document.getElementById('btnD55').className = d === 55 ? active : idle;
+      document.getElementById('btnD60').className = d === 60 ? active : idle;
+      setLen(deskLen);
+    }
+
     function setLen(cm) {
       deskLen = cm;
       const x2 = X0 + cm * SCALE;
-      const midX = (171 + x2) / 2;
-      document.getElementById('deskShape').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L 171 147 L 171 301 L 61 301 Z`);
+      const sx = X0 + shortDepth * SCALE;
+      const sMidX = (X0 + sx) / 2;
+      const midX = (sx + x2) / 2;
+      document.getElementById('deskShape').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L ${sx} 147 L ${sx} 301 L 61 301 Z`);
+      document.getElementById('deskShortLabel').setAttribute('x', sMidX);
+      document.getElementById('deskShortLabel').textContent = `110 x ${shortDepth}`;
+      document.getElementById('dimShortLine').setAttribute('x2', sx);
+      document.getElementById('dimShortText').setAttribute('x', sMidX);
+      document.getElementById('dimShortText').textContent = `${shortDepth} cm`;
+      const lr = document.getElementById('legroomRect');
+      lr.setAttribute('x', sx);
+      lr.setAttribute('width', Math.max(80, x2 - sx));
+      const chairX = sx + 49;
+      document.getElementById('chairCircle').setAttribute('cx', chairX);
+      document.getElementById('chairText').setAttribute('x', chairX);
       document.getElementById('deskLongLabel').setAttribute('x', midX);
       document.getElementById('deskLongLabel').textContent = `${cm} x 40 cm`;
       document.getElementById('dimLongLine').setAttribute('x2', x2);
@@ -993,14 +1029,28 @@
       document.getElementById('uPowerWires').style.display = showPower ? '' : 'none';
       document.getElementById('uSignalWires').style.display = showSignal ? '' : 'none';
 
-      // Sync desk geometry 1:1 with Tab 1
+      // Sync desk geometry 1:1 with Tab 1 (both deskLen and shortDepth)
       const x2 = X0 + deskLen * SCALE;
-      document.getElementById('uDeskOutline').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L 171 147 L 171 301 L 61 301 Z`);
-      document.getElementById('uFrameRails').setAttribute('d', `M 69 67 L ${x2 - 8} 67 L ${x2 - 8} 139 L 163 139 L 163 293 L 69 293 Z`);
+      const sx = X0 + shortDepth * SCALE;
+      const sMidX = (X0 + sx) / 2;
+      document.getElementById('uDeskOutline').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L ${sx} 147 L ${sx} 301 L 61 301 Z`);
+      document.getElementById('uFrameRails').setAttribute('d', `M 69 67 L ${x2 - 8} 67 L ${x2 - 8} 139 L ${sx - 8} 139 L ${sx - 8} 293 L 69 293 Z`);
+      document.getElementById('uCrossBrace').setAttribute('x2', sx - 8);
+      document.getElementById('uLegShortBot').setAttribute('x', sx - 14);
+      document.getElementById('uLegInner').setAttribute('x', sx - 14);
+      document.getElementById('uFrameLbl').setAttribute('x', sMidX);
       document.getElementById('uLegRightTop').setAttribute('x', x2 - 14);
       document.getElementById('uLegRightBot').setAttribute('x', x2 - 14);
-      document.getElementById('uLegroom').setAttribute('width', Math.max(120, x2 - 171));
+      const uLr = document.getElementById('uLegroom');
+      uLr.setAttribute('x', sx);
+      uLr.setAttribute('width', Math.max(120, x2 - sx));
+      document.getElementById('uKneeZone').setAttribute('x', sx);
+      document.getElementById('uKneeLbl1').setAttribute('x', sx + 60);
+      document.getElementById('uKneeLbl2').setAttribute('x', sx + 60);
+      document.getElementById('pcHangShort').textContent = `Dưới cánh 110×${shortDepth} (Đã chốt)`;
       document.getElementById('pcHangLong').textContent = `Dưới cánh ${deskLen}×40`;
+      const noteShort = document.getElementById('noteShortDepth');
+      if (noteShort) noteShort.textContent = `110×${shortDepth}`;
 
       // Sync ARM clamps from Tab 1 sliders
       const a1Pos = Number(document.getElementById('m1ArmPos').value);
@@ -1015,7 +1065,7 @@
       const arm1LblEl = document.getElementById('uArm1Lbl');
       if (pcPos === 'hang_short') {
         arm1LblEl.setAttribute('x', 128);
-        arm1LblEl.setAttribute('y', Math.min(292, Math.max(205, c1y + 4)));
+        arm1LblEl.setAttribute('y', Math.min(220, Math.max(204, c1y + 4)));
       } else {
         arm1LblEl.setAttribute('x', c1x + 15);
         arm1LblEl.setAttribute('y', Math.min(295, c1y + 4));
@@ -1030,7 +1080,7 @@
 
       // Tray CM03 centered in long wing
       const trayW = deskLen === 240 ? 200 : 176;
-      const trayX = Math.min(x2 - trayW - 22, Math.max(195, Math.round((171 + x2 - trayW) / 2)));
+      const trayX = Math.min(x2 - trayW - 22, Math.max(sx + 20, Math.round((sx + x2 - trayW) / 2)));
       const trayY = 72;
       const trayMidX = trayX + trayW / 2;
       const trayMidY = trayY + 11;
@@ -1108,6 +1158,21 @@
       pcWarnLbl.setAttribute('fill', pcPos === 'hang_short' ? '#4ade80' : '#f87171');
       pcWarnLbl.textContent = warnLabel;
 
+      const clearGrp = document.getElementById('uClearGroup');
+      if (pcPos === 'hang_short') {
+        const clearCm = Math.round((sx - (pcX + pcW)) / SCALE);
+        const cx1 = pcX + pcW + 2;
+        const cx2 = sx - 2;
+        clearGrp.style.display = '';
+        document.getElementById('uClearLine').setAttribute('x1', cx1);
+        document.getElementById('uClearLine').setAttribute('x2', cx2);
+        const cTxt = document.getElementById('uClearText');
+        cTxt.setAttribute('x', (cx1 + cx2) / 2);
+        cTxt.textContent = `Thoáng ${clearCm}cm`;
+      } else {
+        clearGrp.style.display = 'none';
+      }
+
       // Wire routing (power: wall socket Y=50cm -> PC / CM03 -> ARMs)
       document.getElementById('uPwrMain').setAttribute('d', `M 60 169 L 82 169 L 82 88 L ${trayX} 88`);
       if (pcPos === 'hang_short') {
@@ -1138,7 +1203,9 @@
       if (pcPos === 'floor_right') {
         hintTxt = `Kệ sàn phải: thoáng chân, dễ vệ sinh • Dây DP/HDMI khuyến nghị: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}).`;
       } else if (pcPos === 'hang_short') {
-        hintTxt = `Dưới cánh 110×50 (cánh dài ${deskLen}cm): sát ổ điện & ARM 1 nên dây rất gọn • DP/HDMI khuyến nghị: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 qua máng ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}). Chú ý lắp giá treo né ổ cắm & đầu gối.`;
+        const clearCm = Math.round((sx - (pcX + pcW)) / SCALE);
+        const totalSpareCm = shortDepth - 22;
+        hintTxt = `Dưới cánh 110×${shortDepth} (cánh dài ${deskLen}cm): thoáng mép ghế ~${clearCm}cm (dư ${totalSpareCm}cm so với case 22cm) • DP/HDMI: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 qua máng ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}).`;
       } else {
         hintTxt = `Treo gầm cánh ${deskLen}×40: case sâu 44cm sẽ nhô mép bàn ~4cm (dễ chạm ghế/chân). Khuyên đổi sang Kệ sàn phải • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`;
       }
@@ -1158,6 +1225,7 @@
       _origUpdateMonitors();
       updateUnder();
     };
+    setShortDepth(60);
     updateUnder();
   </script>
 </body>
