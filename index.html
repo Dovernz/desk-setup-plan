@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Setup Bàn Góc L - Đa Góc Nhìn</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --walnut: #5c3d2e;
+            --steel: #1e293b;
+            --power-wire: #fb923c;
+            --signal-wire: #22d3ee;
+            --tray-color: #a855f7;
+            --pc-color: #4ade80;
+            --danger: #ef4444;
+            --border-radius: 8px;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --accent-color: #0284c7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+        .controls {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .control-group { margin-bottom: 20px; }
+        .control-group h3 { font-size: 0.9rem; margin-bottom: 10px; color: var(--accent-color); text-transform: uppercase; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 8px; }
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            background: #334155;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+        button.active { background: var(--accent-color); }
+        button:hover:not(.active) { background: #475569; }
+
+        .checkbox-group { display: flex; flex-direction: column; gap: 8px; }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; }
+
+        .main-view {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 2px solid var(--card-bg);
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            background: var(--card-bg);
+            opacity: 0.6;
+        }
+        .tab.active { opacity: 1; background: var(--accent-color); color: white; }
+
+        .svg-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            min-height: 500px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+        }
+
+        .status-bar {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .warning { color: var(--danger); font-weight: bold; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 12px; height: 12px; border-radius: 2px; }
+
+        /* SVG Classes */
+        .layer-power { stroke: var(--power-wire); stroke-width: 2; fill: none; }
+        .layer-signal { stroke: var(--signal-wire); stroke-width: 2; fill: none; stroke-dasharray: 4 2; }
+        .layer-tray { fill: var(--tray-color); opacity: 0.8; }
+        .layer-pc { fill: var(--pc-color); }
+        .layer-danger { fill: var(--danger); opacity: 0.2; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Mô phỏng Setup Bàn Góc L</h1>
+    <button onclick="toggleTheme()" id="theme-toggle">Chế độ Sáng</button>
+</header>
+
+<div class="container">
+    <aside class="controls">
+        <div class="control-group">
+            <h3>Phương án đặt PC</h3>
+            <div class="btn-group">
+                <button onclick="setPC('hang_short')" id="btn-hang_short">1. Treo gầm cánh ngắn (110cm)</button>
+                <button onclick="setPC('floor_right')" id="btn-floor_right" class="active">2. Kệ bánh xe bên phải (Khuyên dùng)</button>
+                <button onclick="setPC('hang_long')" id="btn-hang_long">3. Treo gầm cánh dài (200cm)</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3>Kích thước bàn</h3>
+            <div class="btn-group">
+                <button onclick="setDeskLength(200)" id="btn-desk-200" class="active">Cánh dài 200cm</button>
+                <button onclick="setDeskLength(240)" id="btn-desk-240">Cánh dài 240cm</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3>Hiển thị Layer</h3>
+            <div class="checkbox-group">
+                <label class="checkbox-item"><input type="checkbox" checked onchange="toggleLayer('power', this.checked)"> <span class="dot" style="background:var(--power-wire)"></span> Dây nguồn</label>
+                <label class="checkbox-item"><input type="checkbox" checked onchange="toggleLayer('signal', this.checked)"> <span class="dot" style="background:var(--signal-wire)"></span> Dây tín hiệu (DP/HDMI)</label>
+                <label class="checkbox-item"><input type="checkbox" checked onchange="toggleLayer('tray', this.checked)"> <span class="dot" style="background:var(--tray-color)"></span> Khay CM03/CM02</label>
+                <label class="checkbox-item"><input type="checkbox" checked onchange="toggleLayer('lamp', this.checked)"> <span class="dot" style="background:#fde047"></span> Đèn Luna DL01</label>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <h3>Góc xoay đèn Luna</h3>
+            <input type="range" min="0" max="180" value="45" style="width:100%" oninput="updateLamp(this.value)">
+        </div>
+    </aside>
+
+    <main class="main-view">
+        <div class="tabs">
+            <div class="tab active" onclick="setView('top')">Mặt bằng (Top-down)</div>
+            <div class="tab" onclick="setView('under')">Dưới gầm (Under-desk)</div>
+            <div class="tab" onclick="setView('side')">Mặt đứng & Đi dây</div>
+        </div>
+
+        <div class="svg-container" id="canvas">
+            <!-- SVG will be injected here -->
+        </div>
+
+        <div class="status-bar">
+            <div id="pc-analysis">
+                <strong>Phân tích phương án:</strong> <span id="pc-desc">Đang tải...</span>
+            </div>
+            <div class="info-grid">
+                <div>
+                    <strong>Chiều dài dây Màn 1:</strong><br>
+                    Nguồn: <span id="m1-p">--</span> | Tín hiệu: <span id="m1-s">--</span>
+                </div>
+                <div>
+                    <strong>Chiều dài dây Màn 2:</strong><br>
+                    Nguồn: <span id="m2-p">--</span> | Tín hiệu: <span id="m2-s">--</span>
+                </div>
+                <div id="cable-warning" class="warning"></div>
+            </div>
+            <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:var(--walnut)"></span> Gỗ Plywood Óc chó</div>
+                <div class="legend-item"><span class="dot" style="background:var(--steel)"></span> Khung sắt đen</div>
+                <div class="legend-item"><span class="dot" style="background:#94a3b8"></span> Rèm cửa</div>
+                <div class="legend-item"><span class="dot" style="background:#64748b"></span> Giường/Kệ</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // State Management
+    let state = {
+        pcPos: 'floor_right',
+        deskLength: 200,
+        view: 'top',
+        lampAngle: 45,
+        layers: { power: true, signal: true, tray: true, lamp: true },
+        theme: 'dark'
+    };
+
+    const SCALE = 2.2; // 1cm = 2.2px
+    const DESK_H = 75;
+    const CURTAIN_H = 83;
+
+    function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', state.theme);
+        document.getElementById('theme-toggle').innerText = state.theme === 'dark' ? 'Chế độ Sáng' : 'Chế độ Tối';
+        render();
+    }
+
+    function setPC(pos) {
+        state.pcPos = pos;
+        document.querySelectorAll('[id^="btn-hang"], [id^="btn-floor"]').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-' + pos).classList.add('active');
+        render();
+    }
+
+    function setDeskLength(len) {
+        state.deskLength = len;
+        document.querySelectorAll('[id^="btn-desk-"]').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-desk-' + len).classList.add('active');
+        render();
+    }
+
+    function setView(v) {
+        state.view = v;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+        render();
+    }
+
+    function toggleLayer(layer, val) {
+        state.layers[layer] = val;
+        render();
+    }
+
+    function updateLamp(val) {
+        state.lampAngle = val;
+        render();
+    }
+
+    function calculateCables() {
+        let m1_dist = 0, m2_dist = 0;
+        // Màn 1 ở góc L (X~30, Y~30), Màn 2 ở cánh dài (X~120, Y~20)
+        // PC positions: hang_short (X~20, Y~80), floor_right (X~180, Y~20), hang_long (X~180, Y~20)
+        
+        if (state.pcPos === 'hang_short') {
+            m1_dist = 1.2; m2_dist = 2.2;
+        } else {
+            m1_dist = 2.8; m2_dist = 1.5;
+        }
+
+        document.getElementById('m1-p').innerText = m1_dist.toFixed(1) + 'm';
+        document.getElementById('m1-s').innerText = m1_dist.toFixed(1) + 'm';
+        document.getElementById('m2-p').innerText = m2_dist.toFixed(1) + 'm';
+        document.getElementById('m2-s').innerText = m2_dist.toFixed(1) + 'm';
+
+        let warning = "";
+        if (m1_dist > 2.0 || m2_dist > 2.0) {
+            warning = "⚠️ Cảnh báo: Cần mua thêm dây 3m cho màn hình ở xa!";
+        }
+        document.getElementById('cable-warning').innerText = warning;
+
+        const desc = {
+            'hang_short': 'Ưu: Gọn sàn, gần ổ điện. Nhược: Vướng chân khi ngồi cánh ngắn, cần khoan gỗ plywood dày.',
+            'floor_right': 'Ưu: KHÔNG chịu lực lên bàn, dễ bảo trì, không vướng chân. Nhược: Cần dây tín hiệu dài (3m).',
+            'hang_long': 'Ưu: Thẩm mỹ cao, dễ vệ sinh sàn. Nhược: Cánh dài 40cm hơi hẹp cho case 44cm, rủi ro võng bàn.'
+        };
+        document.getElementById('pc-desc').innerText = desc[state.pcPos];
+    }
+
+    function render() {
+        const container = document.getElementById('canvas');
+        calculateCables();
+
+        if (state.view === 'top') {
+            container.innerHTML = renderTopView();
+        } else if (state.view === 'under') {
+            container.innerHTML = renderUnderView();
+        } else {
+            container.innerHTML = renderSideView();
+        }
+    }
+
+    function renderTopView() {
+        const deskW = state.deskLength * SCALE;
+        const deskShortH = 110 * SCALE;
+        const deskShortW = 50 * SCALE;
+        const deskLongH = 40 * SCALE;
+        const gap = 4 * SCALE;
+
+        let pcX = 0, pcY = 0;
+        if (state.pcPos === 'hang_short') { pcX = gap + 5; pcY = gap + 70 * SCALE; }
+        else { pcX = gap + (state.deskLength - 30) * SCALE; pcY = gap + 5; }
+
+        return `
+        <svg viewBox="0 0 600 450">
+            <!-- Tường & Cửa sổ -->
+            <rect x="0" y="0" width="600" height="10" fill="#64748b" />
+            <rect x="0" y="0" width="10" height="450" fill="#64748b" />
+            
+            <!-- Rèm -->
+            <rect x="${32*SCALE}" y="0" width="${78*SCALE}" height="15" fill="#94a3b8" />
+            <rect x="${110*SCALE}" y="0" width="${(state.deskLength-110)*SCALE}" height="20" fill="#cbd5e1" />
+            <circle cx="${29*SCALE}" cy="5" r="3" fill="white" /> <!-- Dây kéo -->
+
+            <!-- Giường -->
+            <rect x="0" y="${120*SCALE}" width="${60*SCALE}" height="${80*SCALE}" fill="#475569" />
+            <rect x="0" y="${120*SCALE}" width="${20*SCALE}" height="${40*SCALE}" fill="#334155" /> <!-- Kệ đầu giường -->
+
+            <!-- Bàn Góc L -->
+            <path d="M ${gap} ${gap} 
+                     h ${deskW} v ${deskLongH} 
+                     H ${gap + deskShortW} v ${deskShortH - deskLongH} 
+                     h ${-deskShortW} Z" 
+                  fill="var(--walnut)" stroke="var(--steel)" stroke-width="2" />
+            
+            <!-- Thiết bị -->
+            <g id="monitors">
+                <rect x="${30*SCALE}" y="${15*SCALE}" width="50" height="5" fill="#000" rx="2" transform="rotate(-10, ${30*SCALE}, ${15*SCALE})" />
+                <rect x="${100*SCALE}" y="${10*SCALE}" width="60" height="5" fill="#000" rx="2" />
+            </g>
+
+            <g id="lamp" class="${state.layers.lamp ? '' : 'hidden'}">
+                <circle cx="${140*SCALE}" cy="${gap}" r="5" fill="#1e293b" />
+                <line x1="${140*SCALE}" y1="${gap}" x2="${140*SCALE - 40}" y2="${gap + 40}" stroke="#fde047" stroke-width="4" transform="rotate(${state.lampAngle-45}, ${140*SCALE}, ${gap})" />
+            </g>
+
+            <rect id="pc" class="layer-pc" x="${pcX}" y="${pcY}" width="${22*SCALE}" height="${44*SCALE}" rx="4" />
+            
+            <!-- Dây nhợ -->
+            <path class="layer-power ${state.layers.power ? '' : 'hidden'}" d="M 0 ${50*SCALE} Q ${pcX} ${50*SCALE} ${pcX+10} ${pcY+10}" />
+            
+            <text x="10" y="440" fill="var(--text-color)" font-size="12">Mặt bằng (1cm = 2.2px). Tường trái X=0, Tường cửa sổ Y=0.</text>
+        </svg>`;
+    }
+
+    function renderUnderView() {
+        const deskW = state.deskLength * SCALE;
+        const deskShortH = 110 * SCALE;
+        const deskShortW = 50 * SCALE;
+        const deskLongH = 40 * SCALE;
+        const gap = 4 * SCALE;
+
+        return `
+        <svg viewBox="0 0 600 450">
+            <!-- Khung sắt -->
+            <path d="M ${gap} ${gap} h ${deskW} v ${deskLongH} H ${gap + deskShortW} v ${deskShortH - deskLongH} h ${-deskShortW} Z" 
+                  fill="none" stroke="var(--steel)" stroke-width="8" />
+            
+            <!-- Chân bàn -->
+            <rect x="${gap}" y="${gap}" width="15" height="15" fill="#000" />
+            <rect x="${gap+deskW-15}" y="${gap}" width="15" height="15" fill="#000" />
+            <rect x="${gap}" y="${gap+deskShortH-15}" width="15" height="15" fill="#000" />
+            <rect x="${gap+deskShortW-15}" y="${gap+deskShortH-15}" width="15" height="15" fill="#000" />
+            
+            <!-- Vùng cấm va chạm (Chân người) -->
+            <rect x="${gap+10}" y="${gap+10}" width="${deskShortW+40}" height="${deskShortW+40}" class="layer-danger" />
+            <text x="${gap+15}" y="${gap+40}" fill="var(--danger)" font-size="10">VÙNG ĐỂ CHÂN</text>
+
+            <!-- Khay đi dây -->
+            <rect class="layer-tray ${state.layers.tray ? '' : 'hidden'}" x="${80*SCALE}" y="${gap+5}" width="150" height="30" rx="5" />
+            <text x="${80*SCALE+5}" y="${gap+25}" fill="white" font-size="10" class="${state.layers.tray ? '' : 'hidden'}">Khay CM03</text>
+
+            <text x="10" y="440" fill="var(--text-color)" font-size="12">Gầm bàn: Khung sắt 25x50mm. Vùng đỏ là nơi ngồi làm việc.</text>
+        </svg>`;
+    }
+
+    function renderSideView() {
+        return `
+        <svg viewBox="0 0 600 400">
+            <!-- Sàn -->
+            <line x1="0" y1="350" x2="600" y2="350" stroke="#64748b" stroke-width="2" />
+            
+            <!-- Bàn -->
+            <rect x="50" y="${350 - 75*SCALE}" width="400" height="10" fill="var(--walnut)" />
+            <rect x="60" y="${350 - 75*SCALE + 10}" width="10" height="${75*SCALE - 10}" fill="var(--steel)" />
+            <rect x="430" y="${350 - 75*SCALE + 10}" width="10" height="${75*SCALE - 10}" fill="var(--steel)" />
+
+            <!-- Rèm -->
+            <rect x="40" y="0" width="420" height="${350 - 83*SCALE}" fill="#cbd5e1" opacity="0.5" />
+            <text x="470" y="${350 - 83*SCALE}" fill="#94a3b8" font-size="10">Mép rèm (83cm)</text>
+            <text x="470" y="${350 - 75*SCALE}" fill="var(--walnut)" font-size="10">Mặt bàn (75cm)</text>
+
+            <!-- PC -->
+            ${state.pcPos === 'floor_right' ? 
+                `<rect x="350" y="330" width="50" height="20" fill="#475569" /> <!-- Kệ bánh xe -->
+                 <rect x="355" y="230" width="40" height="100" class="layer-pc" />` : 
+                `<rect x="350" y="${350 - 75*SCALE + 10}" width="40" height="100" class="layer-pc" />`
+            }
+
+            <!-- Arm & Màn hình -->
+            <path d="M 150 ${350 - 75*SCALE} v -50 h 40" fill="none" stroke="#000" stroke-width="4" />
+            <rect x="190" y="180" width="10" height="60" fill="#000" />
+
+            <!-- Đi dây Arm -->
+            <g class="${state.layers.signal ? '' : 'hidden'}">
+                <path d="M 195 210 c 20 0 20 40 0 40 h -45 v 50" class="layer-signal" />
+                <text x="210" y="235" fill="var(--signal-wire)" font-size="8">Service Loop (15cm)</text>
+            </g>
+
+            <text x="10" y="390" fill="var(--text-color)" font-size="12">Mặt đứng: Khoảng hở bàn-rèm 8cm. Cơ chế Service Loop tại khớp Arm.</text>
+        </svg>`;
+    }
+
+    // Initial render
+    render();
+</script>
+
+</body>
+</html>
