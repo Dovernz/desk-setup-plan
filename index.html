@@ -412,8 +412,9 @@
         <!-- Dây kéo rèm & Ổ cắm -->
         <circle cx="116" cy="54" r="3.5" fill="var(--warning)" />
         <text x="86" y="34" text-anchor="middle" font-size="11" fill="var(--warning)">Dây kéo</text>
-        <rect x="52" y="160" width="7" height="16" rx="1.5" fill="var(--warning)" />
-        <text x="38" y="172" text-anchor="end" font-size="11" fill="var(--warning)">Ổ điện</text>
+        <rect x="52" y="106" width="7" height="16" rx="1.5" fill="var(--warning)" />
+        <text x="38" y="112" text-anchor="end" font-size="10.5" fill="var(--warning)">Ổ điện</text>
+        <text x="38" y="123" text-anchor="end" font-size="9.5" fill="var(--warning)">(29cm)</text>
 
         <!-- Bàn góc L: hở tường 4cm = 9px => góc bàn ở (61, 59) -->
         <!-- Cánh ngắn 110x50cm: w=50*2.2=110, h=110*2.2=242 => (61,59) to (171,301) -->
@@ -558,10 +559,10 @@
             <rect x="44" y="42" width="8" height="318" rx="2" fill="var(--muted-foreground)" opacity="0.45" />
             <text x="340" y="34" text-anchor="middle" font-size="11.5" fill="var(--muted-foreground)">NHÌN XUYÊN TỪ TRÊN XUỐNG DƯỚI GẦM BÀN (cùng tỷ lệ 1:1 với Tab Mặt bàn)</text>
 
-            <!-- Ổ điện tường trái (Y = 50cm) -->
-            <rect x="52" y="160" width="8" height="18" rx="1.5" fill="#f59e0b" />
-            <text x="40" y="168" text-anchor="end" font-size="10.5" fill="#f59e0b" font-weight="600">Ổ điện</text>
-            <text x="40" y="180" text-anchor="end" font-size="9.5" fill="#f59e0b">Y=50cm</text>
+            <!-- Ổ điện tường trái (gần góc L, cách tường cửa sổ Y = 29cm) -->
+            <rect x="52" y="105" width="8" height="18" rx="1.5" fill="#f59e0b" />
+            <text x="40" y="113" text-anchor="end" font-size="10.5" fill="#f59e0b" font-weight="600">Ổ điện</text>
+            <text x="40" y="124" text-anchor="end" font-size="9.5" fill="#f59e0b">Y=29cm</text>
 
             <!-- Bóng mờ mặt bàn (nhìn xuyên xuống gầm) -->
             <path id="uDeskOutline" d="M 61 59 L 501 59 L 501 147 L 171 147 L 171 301 L 61 301 Z"
@@ -593,14 +594,15 @@
             <text id="uKneeLbl1" x="253" y="191" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)">Vùng đầu gối / Ghế</text>
             <text id="uKneeLbl2" x="253" y="205" text-anchor="middle" font-size="9.5" fill="#16a34a">(hở chân 76 cm)</text>
 
-            <!-- Khay / máng đi dây gầm bàn CM03 / CM02 -->
+            <!-- Khay đi dây ưu tiên dưới cánh 110cm (CM03) + kẹp dán dọc cánh dài -->
             <g id="uTrays">
-              <!-- Máng chính CM03 dưới cánh dài sát tường -->
-              <rect id="uTrayLong" x="210" y="70" width="176" height="22" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
-              <text id="uTrayLongLbl" x="298" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#e2e8f0">Máng CM03 (ổ cắm dài + nguồn)</text>
-              <!-- Nẹp / máng phụ CM02 dọc cánh ngắn (né ổ điện Y=50cm & hộp PC) -->
-              <rect x="74" y="96" width="16" height="62" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" />
-              <text x="95" y="131" font-size="9.5" fill="#cbd5e1">CM02</text>
+              <!-- Nẹp / kẹp dán dây gọn dọc mặt dưới cánh 200/240cm -->
+              <rect id="uTrayLong" x="198" y="69" width="270" height="12" rx="3" fill="#0f172a" fill-opacity="0.7" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3" />
+              <text id="uTrayLongLbl" x="333" y="93" text-anchor="middle" font-size="9.5" fill="#94a3b8">Kẹp dán dây dọc cánh 200cm (tới ARM 2)</text>
+              <!-- Khay chính CM03 dưới gầm cánh 110cm (gần ổ điện Y=29cm & thùng PC) -->
+              <rect id="uTrayShort" x="80" y="128" width="78" height="34" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
+              <text id="uTrayShortLbl1" x="119" y="143" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e2e8f0">Khay CM03</text>
+              <text id="uTrayShortLbl2" x="119" y="155" text-anchor="middle" font-size="8.2" fill="#cbd5e1">ổ cắm + adapter</text>
             </g>
 
             <!-- Đường đi dây nguồn (màu cam nét đứt) -->
@@ -652,8 +654,8 @@
         </div>
 
         <div class="under-notes">
-          <div><strong>• Hướng lắp PC dưới cánh <span id="noteShortDepth">110×60</span>:</strong> Treo sát tường trái phía dưới ổ cắm Y=50cm để né ổ điện, rèm/dây kéo và chừa thoáng đầu gối ở góc L.</div>
-          <div><strong>• Dây nguồn &amp; Màn 1 siêu gọn:</strong> Do PC sát ổ điện &amp; ARM 1; dây Màn 2 đi dọc máng CM02→CM03 sang cánh dài (tính theo 200cm hay 240cm).</div>
+          <div><strong>• Hướng lắp PC dưới cánh <span id="noteShortDepth">110×60</span>:</strong> Đặt dọc sát tường trái (22×44cm), dưới ổ điện góc L (Y=29cm) để né ổ cắm, rèm/dây kéo và chừa thoáng tối đa đầu gối.</div>
+          <div><strong>• Khay CM03 ưu tiên phía 110cm:</strong> Gom ổ cắm + adapter ngay cạnh ổ điện Y=29cm &amp; PC; dây sang ARM 2 chạy theo kẹp dán dọc mặt dưới cánh 200/240cm.</div>
           <div><strong>• Gán arm 1 đoạn + service loop:</strong> Dùng velcro + bọc lưới sleeve dọc phần arm kẹp được, chừa <strong>loop 15–20cm</strong> ở khớp xoay và tách riêng dây nguồn/tín hiệu.</div>
         </div>
       </div>
@@ -1063,6 +1065,7 @@
       document.getElementById('uArm1Loop').setAttribute('cx', c1x);
       document.getElementById('uArm1Loop').setAttribute('cy', c1y);
       const arm1LblEl = document.getElementById('uArm1Lbl');
+      arm1LblEl.textContent = `ARM 1 (${a1Pos}cm • loop)`;
       if (pcPos === 'hang_short') {
         arm1LblEl.setAttribute('x', 128);
         arm1LblEl.setAttribute('y', Math.min(220, Math.max(204, c1y + 4)));
@@ -1075,18 +1078,26 @@
       document.getElementById('uArm2Clamp').setAttribute('y', c2y - 6);
       document.getElementById('uArm2Loop').setAttribute('cx', c2x);
       document.getElementById('uArm2Loop').setAttribute('cy', c2y);
-      document.getElementById('uArm2Lbl').setAttribute('x', c2x);
-      document.getElementById('uArm2Lbl').setAttribute('y', 48);
+      const arm2LblEl = document.getElementById('uArm2Lbl');
+      arm2LblEl.textContent = `ARM 2 (${a2Pos}cm • loop)`;
+      arm2LblEl.setAttribute('x', Math.min(640, Math.max(100, c2x)));
+      arm2LblEl.setAttribute('y', 48);
 
-      // Tray CM03 centered in long wing
-      const trayW = deskLen === 240 ? 200 : 176;
-      const trayX = Math.min(x2 - trayW - 22, Math.max(sx + 20, Math.round((sx + x2 - trayW) / 2)));
-      const trayY = 72;
-      const trayMidX = trayX + trayW / 2;
-      const trayMidY = trayY + 11;
-      document.getElementById('uTrayLong').setAttribute('x', trayX);
-      document.getElementById('uTrayLong').setAttribute('width', trayW);
-      document.getElementById('uTrayLongLbl').setAttribute('x', trayMidX);
+      // Primary tray CM03 positioned under 110cm wing (between socket Y=29cm & vertical PC)
+      const shortTrayX = 80, shortTrayY = 128, shortTrayW = Math.min(92, sx - 90), shortTrayH = 34;
+      const shortTrayMidX = shortTrayX + shortTrayW / 2;
+      document.getElementById('uTrayShort').setAttribute('x', shortTrayX);
+      document.getElementById('uTrayShort').setAttribute('width', shortTrayW);
+      document.getElementById('uTrayShortLbl1').setAttribute('x', shortTrayMidX);
+      document.getElementById('uTrayShortLbl2').setAttribute('x', shortTrayMidX);
+
+      // Slim adhesive cable clip run along long wing (200/240cm)
+      const clipX = sx + 6;
+      const clipW = Math.max(120, x2 - clipX - 18);
+      document.getElementById('uTrayLong').setAttribute('x', clipX);
+      document.getElementById('uTrayLong').setAttribute('width', clipW);
+      document.getElementById('uTrayLongLbl').setAttribute('x', clipX + clipW / 2);
+      document.getElementById('uTrayLongLbl').textContent = `Kẹp dán dây dọc cánh ${deskLen}cm (tới ARM 2)`;
 
       // PC case 22x44cm (1cm = 2.2px -> 48x97px)
       const pcW = Math.round(22 * SCALE);
@@ -1114,7 +1125,7 @@
         pcStand.setAttribute('height', pcD + 12);
         pcStand.style.display = '';
       } else if (pcPos === 'hang_short') {
-        // Locked option: tucked toward left wall below socket (y=160..178), leaves ~23cm clear toward L-corner knee zone
+        // Locked option: vertical Mid-Tower (22x44cm) tucked left wall below socket Y=29cm & tray CM03
         pcX = 72;
         pcY = 192;
         caseColor = '#16a34a';
@@ -1152,7 +1163,7 @@
       pcTitle.setAttribute('y', pcY + pcD / 2 - 2);
       pcSub.setAttribute('x', pcX + pcW / 2);
       pcSub.setAttribute('y', pcY + pcD / 2 + 12);
-      pcSub.textContent = pcPos === 'floor_right' ? 'Kệ 22×44' : '22×44×46';
+      pcSub.textContent = pcPos === 'floor_right' ? 'Kệ 22×44' : (pcPos === 'hang_short' ? 'Dọc 22×44' : '22×44×46');
       pcWarnLbl.setAttribute('x', pcPos === 'hang_short' ? pcX + pcW / 2 + 12 : pcX + pcW / 2);
       pcWarnLbl.setAttribute('y', pcPos === 'hang_short' ? pcY - 8 : pcY + pcD + 14);
       pcWarnLbl.setAttribute('fill', pcPos === 'hang_short' ? '#4ade80' : '#f87171');
@@ -1173,21 +1184,21 @@
         clearGrp.style.display = 'none';
       }
 
-      // Wire routing (power: wall socket Y=50cm -> PC / CM03 -> ARMs)
-      document.getElementById('uPwrMain').setAttribute('d', `M 60 169 L 82 169 L 82 88 L ${trayX} 88`);
+      // Wire routing (power: wall socket Y=29cm (60,114) -> CM03 under 110cm wing -> PC & ARMs)
+      document.getElementById('uPwrMain').setAttribute('d', `M 60 114 L ${shortTrayX} 114 L ${shortTrayX} ${shortTrayY + 14}`);
       if (pcPos === 'hang_short') {
-        document.getElementById('uPwrToPC').setAttribute('d', `M 60 169 L 68 169 L 68 ${pcAnchorY} L ${pcAnchorX} ${pcAnchorY}`);
+        document.getElementById('uPwrToPC').setAttribute('d', `M ${pcAnchorX} ${shortTrayY + shortTrayH} L ${pcAnchorX} ${pcAnchorY}`);
       } else {
-        document.getElementById('uPwrToPC').setAttribute('d', `M ${trayX + trayW} 88 L ${pcAnchorX} 88 L ${pcAnchorX} ${pcAnchorY}`);
+        document.getElementById('uPwrToPC').setAttribute('d', `M ${shortTrayMidX + 12} ${shortTrayY} L ${shortTrayMidX + 12} 79 L ${pcAnchorX} 79 L ${pcAnchorX} ${pcAnchorY}`);
       }
-      document.getElementById('uPwrToArm1').setAttribute('d', `M 68 169 L 68 ${c1y} L ${c1x} ${c1y}`);
-      document.getElementById('uPwrToArm2').setAttribute('d', `M ${trayMidX} ${trayY} L ${trayMidX} 66 L ${c2x} 66 L ${c2x} ${c2y}`);
+      document.getElementById('uPwrToArm1').setAttribute('d', `M ${shortTrayX} ${shortTrayY + 20} L 68 ${shortTrayY + 20} L 68 ${c1y} L ${c1x} ${c1y}`);
+      document.getElementById('uPwrToArm2').setAttribute('d', `M ${shortTrayMidX + 12} ${shortTrayY} L ${shortTrayMidX + 12} 79 L ${c2x} 79 L ${c2x} ${c2y}`);
 
       // Signal routing (PC -> CM03 -> ARM 2 & ARM 1)
       const sigY = 78;
       if (pcPos === 'hang_short') {
         document.getElementById('uSigToArm1').setAttribute('d', `M ${pcX} ${pcY + 14} L 65 ${pcY + 14} L 65 ${c1y} L ${c1x} ${c1y}`);
-        document.getElementById('uSigToArm2').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L 82 ${pcAnchorY} L 82 ${sigY} L ${c2x} ${sigY} L ${c2x} ${c2y}`);
+        document.getElementById('uSigToArm2').setAttribute('d', `M ${pcAnchorX + 8} ${pcAnchorY} L ${pcAnchorX + 8} ${sigY} L ${c2x} ${sigY} L ${c2x} ${c2y}`);
       } else {
         document.getElementById('uSigToArm2').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L ${pcAnchorX} ${sigY} L ${c2x} ${sigY} L ${c2x} ${c2y}`);
         document.getElementById('uSigToArm1').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L ${pcAnchorX} ${sigY} L 82 ${sigY} L 82 ${c1y} L ${c1x} ${c1y}`);
@@ -1197,7 +1208,9 @@
       const dist1Cm = pcPos === 'hang_short'
         ? Math.round((Math.abs(pcX - c1x) + Math.abs((pcY + 14) - c1y)) / SCALE) + 45
         : Math.round((Math.abs(pcAnchorX - 82) + Math.abs(pcAnchorY - sigY) + Math.abs(c1y - sigY)) / SCALE) + 45;
-      const dist2Cm = Math.round((Math.abs(pcAnchorX - c2x) + Math.abs(pcAnchorY - sigY) + Math.abs(c2y - sigY)) / SCALE) + 45;
+      const dist2Cm = pcPos === 'hang_short'
+        ? Math.round((Math.abs((pcAnchorX + 8) - c2x) + Math.abs(pcAnchorY - sigY) + Math.abs(c2y - sigY)) / SCALE) + 45
+        : Math.round((Math.abs(pcAnchorX - c2x) + Math.abs(pcAnchorY - sigY) + Math.abs(c2y - sigY)) / SCALE) + 45;
       const recLen = (cm) => cm <= 190 ? '1.8–2m' : (cm <= 290 ? '3m' : '3–5m');
 
       if (pcPos === 'floor_right') {
