@@ -390,6 +390,16 @@
             <input id="wingRSlider" type="range" min="0" max="90" value="45" oninput="updateLamp()" class="w-16 accent-[#facc15]" />
             <span id="wingRReadout" class="font-mono tabular-nums text-[var(--foreground)] w-8">45°</span>
           </label>
+          <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
+            Vươn
+            <input id="reachSlider" type="range" min="0" max="45" value="14" oninput="updateLamp()" class="w-16 accent-[#facc15]" />
+            <span id="reachReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">14cm</span>
+          </label>
+          <label class="flex items-center gap-1 text-[var(--muted-foreground)]">
+            Gập
+            <input id="foldSlider" type="range" min="0" max="90" value="40" oninput="updateLamp()" class="w-16 accent-[#facc15]" />
+            <span id="foldReadout" class="font-mono tabular-nums text-[var(--foreground)] w-8">40°</span>
+          </label>
         </span>
       </div>
       <div id="dualControls" class="hidden flex-wrap items-center gap-3 min-w-0">
@@ -551,6 +561,8 @@
               <path id="wingBeamR" d="" fill="url(#lampGlow)" />
               <line id="wingBarL" x1="0" y1="0" x2="0" y2="0" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
               <line id="wingBarR" x1="0" y1="0" x2="0" y2="0" stroke="#facc15" stroke-width="4" stroke-linecap="round" />
+              <line id="lampArmLine" x1="0" y1="0" x2="0" y2="0" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+              <circle id="lampJointDot" cx="0" cy="0" r="3.8" fill="#facc15" stroke="#0f172a" stroke-width="1.2" />
             </g>
           </g>
           <g id="lampMarker">
@@ -1043,27 +1055,43 @@
         const openR = Number(document.getElementById('wingRSlider').value);
         document.getElementById('wingLReadout').textContent = `${openL}°`;
         document.getElementById('wingRReadout').textContent = `${openR}°`;
+        const reachCm = Number(document.getElementById('reachSlider').value);
+        const foldDeg = Number(document.getElementById('foldSlider').value);
+        document.getElementById('reachReadout').textContent = `${reachCm}cm`;
+        document.getElementById('foldReadout').textContent = `${foldDeg}°`;
+
+        // Effective arm extension scales with fold angle (0°=folded close, 90°=fully extended)
+        const effReachCm = reachCm * (0.45 + 0.55 * (foldDeg / 90));
+        const hx = lx + Math.cos(rad) * (effReachCm * SCALE);
+        const hy = ly + Math.sin(rad) * (effReachCm * SCALE);
+
+        const armLine = document.getElementById('lampArmLine');
+        armLine.setAttribute('x1', lx);
+        armLine.setAttribute('y1', ly);
+        armLine.setAttribute('x2', hx);
+        armLine.setAttribute('y2', hy);
+        const jointDot = document.getElementById('lampJointDot');
+        jointDot.setAttribute('cx', hx);
+        jointDot.setAttribute('cy', hy);
+        jointDot.style.display = reachCm > 0 ? '' : 'none';
+
         const barLen = 78; // ~35cm each wing at 2.2px/cm
-        const reach = 132; // ~60cm light spread perpendicular to LED strip
-        const flare = 24;
-        // Looking along beam from wall down (deg=90): left wing opens +angle, right wing opens -angle
+        const reach = 70 + foldDeg * 1.4; // fold angle controls beam spread/throw distance
+        const flare = 16 + foldDeg * 0.22;
         const side = edge === 'long' ? 1 : -1;
         const dL = rad + side * (openL * Math.PI) / 180;
         const dR = rad - side * (openR * Math.PI) / 180;
-        // Helper: linear LED bar emits wide soft light perpendicular/along the whole bar
         const buildBarWash = (ang, sideSign) => {
           const ux = Math.cos(ang), uy = Math.sin(ang);
-          // Outward perpendicular toward front of desk (facing general lamp axis `rad`)
           let nx = -uy * sideSign, ny = ux * sideSign;
           if (nx * Math.cos(rad) + ny * Math.sin(rad) < 0) { nx = -nx; ny = -ny; }
-          const ex = lx + ux * barLen, ey = ly + uy * barLen;
-          // Project soft trapezoid spanning the full bar length from base (lx,ly) to tip (ex,ey)
-          const p1x = lx - ux * flare * 0.5 + nx * reach * 0.55;
-          const p1y = ly - uy * flare * 0.5 + ny * reach * 0.55;
+          const ex = hx + ux * barLen, ey = hy + uy * barLen;
+          const p1x = hx - ux * flare * 0.5 + nx * reach * 0.55;
+          const p1y = hy - uy * flare * 0.5 + ny * reach * 0.55;
           const p2x = ex + ux * flare + nx * reach;
           const p2y = ey + uy * flare + ny * reach;
-          const p3x = lx - ux * (flare * 0.3) - nx * 12;
-          const p3y = ly - uy * (flare * 0.3) - ny * 12;
+          const p3x = hx - ux * (flare * 0.3) - nx * 12;
+          const p3y = hy - uy * (flare * 0.3) - ny * 12;
           const p4x = ex + ux * (flare * 0.4) - nx * 12;
           const p4y = ey + uy * (flare * 0.4) - ny * 12;
           return {
@@ -1072,21 +1100,30 @@
           };
         };
         const wL = buildBarWash(dL, -1);
-        document.getElementById('wingBarL').setAttribute('x1', lx);
-        document.getElementById('wingBarL').setAttribute('y1', ly);
+        document.getElementById('wingBarL').setAttribute('x1', hx);
+        document.getElementById('wingBarL').setAttribute('y1', hy);
         document.getElementById('wingBarL').setAttribute('x2', wL.ex);
         document.getElementById('wingBarL').setAttribute('y2', wL.ey);
         document.getElementById('wingBeamL').setAttribute('d', wL.d);
 
         const wR = buildBarWash(dR, 1);
-        document.getElementById('wingBarR').setAttribute('x1', lx);
-        document.getElementById('wingBarR').setAttribute('y1', ly);
+        document.getElementById('wingBarR').setAttribute('x1', hx);
+        document.getElementById('wingBarR').setAttribute('y1', hy);
         document.getElementById('wingBarR').setAttribute('x2', wR.ex);
         document.getElementById('wingBarR').setAttribute('y2', wR.ey);
         document.getElementById('wingBeamR').setAttribute('d', wR.d);
 
+        const edgeLimitY = Y0 + longDepth * SCALE;
+        const edgeLimitX = X0 + shortDepth * SCALE;
+        const overFront = (edge === 'long' && hy > edgeLimitY + 4) || (edge === 'short' && hx > edgeLimitX + 4);
+        if (!isWarn && overFront) {
+          isWarn = true;
+          status = '⚠ Đèn vươn quá mép bàn';
+          hint = `Đầu đèn vươn xa ${Math.round(effReachCm)}cm vượt mép bàn (${edge === 'long' ? longDepth : shortDepth}cm) — giảm Vươn/Gập lại`;
+        }
+
         const span = openL + openR;
-        if (!isWarn) hint = `Luna DL01: dải LED tỏa đều dọc thanh | trái ${openL}° • phải ${openR}° (tổng ${span}°/180°)`;
+        if (!isWarn) hint = `Luna DL01: vươn ${reachCm}cm • gập ${foldDeg}° | trái ${openL}° • phải ${openR}° (${span}°/180°)`;
       }
 
       const seatGap = 120 - 4 - longDepth;
