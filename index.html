@@ -520,9 +520,9 @@
         <div class="under-bar">
           <div class="pill-group" role="group" aria-label="Vị trí đặt PC">
             <span class="text-[var(--muted-foreground)] font-medium">Vị trí PC:</span>
-            <button id="pcFloorRight" class="pc-btn active" type="button" onclick="setPcPos('floor_right')">Kệ sàn phải (khuyên dùng)</button>
-            <button id="pcHangShort" class="pc-btn" type="button" onclick="setPcPos('hang_short')">Giá treo cánh 110×50</button>
-            <button id="pcHangLong" class="pc-btn" type="button" onclick="setPcPos('hang_long')">Giá treo cánh 200×40</button>
+            <button id="pcHangShort" class="pc-btn active" type="button" onclick="setPcPos('hang_short')">Dưới cánh 110×50 (Đã chốt)</button>
+            <button id="pcFloorRight" class="pc-btn" type="button" onclick="setPcPos('floor_right')">Kệ sàn phải</button>
+            <button id="pcHangLong" class="pc-btn" type="button" onclick="setPcPos('hang_long')">Dưới cánh 200×40</button>
           </div>
           <div class="pill-group" role="group" aria-label="Bật tắt đường dây">
             <label class="wire-toggle">
@@ -574,7 +574,7 @@
               <rect x="157" y="133" width="10" height="10" rx="1" fill="#94a3b8" />
               <rect id="uLegRightTop" x="487" y="63" width="10" height="10" rx="1" fill="#94a3b8" />
               <rect id="uLegRightBot" x="487" y="133" width="10" height="10" rx="1" fill="#94a3b8" />
-              <text x="116" y="290" text-anchor="middle" font-size="9.5" fill="#94a3b8">Khung sắt gầm bàn</text>
+              <text x="116" y="311" text-anchor="middle" font-size="9" fill="#94a3b8">Khung sắt gầm bàn</text>
             </g>
 
             <!-- Vùng hở chân 76cm & Giường ngủ -->
@@ -592,9 +592,9 @@
               <!-- Máng chính CM03 dưới cánh dài sát tường -->
               <rect id="uTrayLong" x="210" y="70" width="176" height="22" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5" />
               <text id="uTrayLongLbl" x="298" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#e2e8f0">Máng CM03 (ổ cắm dài + nguồn)</text>
-              <!-- Nẹp / máng phụ CM02 dọc cánh ngắn -->
-              <rect x="74" y="112" width="16" height="130" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" />
-              <text x="95" y="218" font-size="9.5" fill="#cbd5e1">CM02</text>
+              <!-- Nẹp / máng phụ CM02 dọc cánh ngắn (né ổ điện Y=50cm & hộp PC) -->
+              <rect x="74" y="96" width="16" height="62" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2" />
+              <text x="95" y="131" font-size="9.5" fill="#cbd5e1">CM02</text>
             </g>
 
             <!-- Đường đi dây nguồn (màu cam nét đứt) -->
@@ -635,14 +635,14 @@
         </div>
 
         <div id="underStatusPanel" class="flex flex-wrap items-center gap-2.5 px-3 py-2 rounded-lg border text-xs" style="border-color:#16a34a;background:rgba(22,163,74,0.10)">
-          <span id="underStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:#16a34a">✓ Khuyên dùng</span>
-          <span id="underStatusHint" class="text-[var(--foreground)] font-medium">Kệ sàn phải: thoáng chân, dễ vệ sinh.</span>
+          <span id="underStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:#16a34a">✓ Đã chốt</span>
+          <span id="underStatusHint" class="text-[var(--foreground)] font-medium">Dưới cánh 110×50: gần ổ điện &amp; ARM 1, dây rất gọn.</span>
         </div>
 
         <div class="under-notes">
-          <div><strong>• Dây chỉ gán arm 1 đoạn:</strong> Dùng dây velcro + bọc lưới sleeve gom dọc phần thân arm kẹp được, sau đó đi gọn vào máng CM03/CM02.</div>
-          <div><strong>• Chừa vòng chùng (service loop):</strong> Luôn chừa <strong>15–20cm</strong> ở khớp xoay gần 2 kẹp ARM để kéo/xoay màn không căng gãy cổng DP/HDMI.</div>
-          <div><strong>• Tách 2 nhóm dây:</strong> Đi riêng dây nguồn (cam, nét đứt) và tín hiệu DP/HDMI/USB (xanh, nét liền) trong máng để gọn gàng và hạn chế nhiễu.</div>
+          <div><strong>• Hướng lắp PC dưới cánh 110×50:</strong> Treo sát tường trái phía dưới ổ cắm Y=50cm để né ổ điện, rèm/dây kéo và chừa thoáng đầu gối ở góc L.</div>
+          <div><strong>• Dây nguồn &amp; Màn 1 siêu gọn:</strong> Do PC sát ổ điện &amp; ARM 1; dây Màn 2 đi dọc máng CM02→CM03 sang cánh dài (tính theo 200cm hay 240cm).</div>
+          <div><strong>• Gán arm 1 đoạn + service loop:</strong> Dùng velcro + bọc lưới sleeve dọc phần arm kẹp được, chừa <strong>loop 15–20cm</strong> ở khớp xoay và tách riêng dây nguồn/tín hiệu.</div>
         </div>
       </div>
     </div>
@@ -963,7 +963,7 @@
 
     /* ===== EXTENSION: GÓC NHÌN DƯỚI GẦM BÀN (PC & ĐI DÂY) ===== */
     let activeView = 'top';
-    let pcPos = 'floor_right';
+    let pcPos = 'hang_short';
 
     function switchView(view) {
       activeView = view;
@@ -981,8 +981,8 @@
 
     function setPcPos(pos) {
       pcPos = pos;
+      document.getElementById('pcHangShort').className = 'pc-btn' + (pos === 'hang_short' ? ' active' : '');
       document.getElementById('pcFloorRight').className = 'pc-btn' + (pos === 'floor_right' ? ' active' : '');
-      document.getElementById('pcHangShort').className = 'pc-btn' + (pos === 'hang_short' ? ' active-warn' : '');
       document.getElementById('pcHangLong').className = 'pc-btn' + (pos === 'hang_long' ? ' active-warn' : '');
       updateUnder();
     }
@@ -1000,7 +1000,7 @@
       document.getElementById('uLegRightTop').setAttribute('x', x2 - 14);
       document.getElementById('uLegRightBot').setAttribute('x', x2 - 14);
       document.getElementById('uLegroom').setAttribute('width', Math.max(120, x2 - 171));
-      document.getElementById('pcHangLong').textContent = `Giá treo cánh ${deskLen}×40`;
+      document.getElementById('pcHangLong').textContent = `Dưới cánh ${deskLen}×40`;
 
       // Sync ARM clamps from Tab 1 sliders
       const a1Pos = Number(document.getElementById('m1ArmPos').value);
@@ -1012,8 +1012,14 @@
       document.getElementById('uArm1Clamp').setAttribute('y', c1y - 6);
       document.getElementById('uArm1Loop').setAttribute('cx', c1x);
       document.getElementById('uArm1Loop').setAttribute('cy', c1y);
-      document.getElementById('uArm1Lbl').setAttribute('x', c1x + 15);
-      document.getElementById('uArm1Lbl').setAttribute('y', Math.min(295, c1y + 4));
+      const arm1LblEl = document.getElementById('uArm1Lbl');
+      if (pcPos === 'hang_short') {
+        arm1LblEl.setAttribute('x', 128);
+        arm1LblEl.setAttribute('y', Math.min(292, Math.max(205, c1y + 4)));
+      } else {
+        arm1LblEl.setAttribute('x', c1x + 15);
+        arm1LblEl.setAttribute('y', Math.min(295, c1y + 4));
+      }
 
       document.getElementById('uArm2Clamp').setAttribute('x', c2x - 6);
       document.getElementById('uArm2Clamp').setAttribute('y', c2y - 6);
@@ -1058,15 +1064,22 @@
         pcStand.setAttribute('height', pcD + 12);
         pcStand.style.display = '';
       } else if (pcPos === 'hang_short') {
-        pcX = 112;
-        pcY = 178;
-        caseColor = '#f59e0b';
-        isWarn = true;
-        badgeTxt = '⚠ Lưu ý gầm trái';
-        warnLabel = 'Gần vùng chân/ổ điện';
+        // Locked option: tucked toward left wall below socket (y=160..178), leaves ~23cm clear toward L-corner knee zone
+        pcX = 72;
+        pcY = 192;
+        caseColor = '#16a34a';
+        isWarn = false;
+        badgeTxt = '✓ Đã chốt';
+        warnLabel = 'Né ổ điện & đầu gối';
         pcAnchorX = pcX + pcW / 2;
         pcAnchorY = pcY;
-        pcStand.style.display = 'none';
+        pcStand.setAttribute('x', pcX - 4);
+        pcStand.setAttribute('y', pcY - 4);
+        pcStand.setAttribute('width', pcW + 8);
+        pcStand.setAttribute('height', pcD + 8);
+        pcStand.setAttribute('stroke', '#16a34a');
+        pcStand.setAttribute('fill', '#16a34a');
+        pcStand.style.display = '';
       } else {
         // hang_long: case depth 44cm > desk depth 40cm => protrudes +4cm (~9px)
         pcX = x2 - pcW - 18;
@@ -1090,35 +1103,42 @@
       pcSub.setAttribute('x', pcX + pcW / 2);
       pcSub.setAttribute('y', pcY + pcD / 2 + 12);
       pcSub.textContent = pcPos === 'floor_right' ? 'Kệ 22×44' : '22×44×46';
-      pcWarnLbl.setAttribute('x', pcX + pcW / 2);
-      pcWarnLbl.setAttribute('y', pcY + pcD + 14);
+      pcWarnLbl.setAttribute('x', pcPos === 'hang_short' ? pcX + pcW / 2 + 12 : pcX + pcW / 2);
+      pcWarnLbl.setAttribute('y', pcPos === 'hang_short' ? pcY - 8 : pcY + pcD + 14);
+      pcWarnLbl.setAttribute('fill', pcPos === 'hang_short' ? '#4ade80' : '#f87171');
       pcWarnLbl.textContent = warnLabel;
 
-      // Wire routing (power: wall socket Y=50cm -> CM03 -> PC & ARMs)
+      // Wire routing (power: wall socket Y=50cm -> PC / CM03 -> ARMs)
       document.getElementById('uPwrMain').setAttribute('d', `M 60 169 L 82 169 L 82 88 L ${trayX} 88`);
-      document.getElementById('uPwrToPC').setAttribute('d', `M ${trayX + trayW} 88 L ${pcAnchorX} 88 L ${pcAnchorX} ${pcAnchorY}`);
-      document.getElementById('uPwrToArm1').setAttribute('d', `M 82 169 L 82 ${c1y} L ${c1x} ${c1y}`);
+      if (pcPos === 'hang_short') {
+        document.getElementById('uPwrToPC').setAttribute('d', `M 60 169 L 68 169 L 68 ${pcAnchorY} L ${pcAnchorX} ${pcAnchorY}`);
+      } else {
+        document.getElementById('uPwrToPC').setAttribute('d', `M ${trayX + trayW} 88 L ${pcAnchorX} 88 L ${pcAnchorX} ${pcAnchorY}`);
+      }
+      document.getElementById('uPwrToArm1').setAttribute('d', `M 68 169 L 68 ${c1y} L ${c1x} ${c1y}`);
       document.getElementById('uPwrToArm2').setAttribute('d', `M ${trayMidX} ${trayY} L ${trayMidX} 66 L ${c2x} 66 L ${c2x} ${c2y}`);
 
       // Signal routing (PC -> CM03 -> ARM 2 & ARM 1)
       const sigY = 78;
       if (pcPos === 'hang_short') {
-        document.getElementById('uSigToArm1').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L 82 ${pcAnchorY} L 82 ${c1y} L ${c1x} ${c1y}`);
+        document.getElementById('uSigToArm1').setAttribute('d', `M ${pcX} ${pcY + 14} L 65 ${pcY + 14} L 65 ${c1y} L ${c1x} ${c1y}`);
         document.getElementById('uSigToArm2').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L 82 ${pcAnchorY} L 82 ${sigY} L ${c2x} ${sigY} L ${c2x} ${c2y}`);
       } else {
         document.getElementById('uSigToArm2').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L ${pcAnchorX} ${sigY} L ${c2x} ${sigY} L ${c2x} ${c2y}`);
         document.getElementById('uSigToArm1').setAttribute('d', `M ${pcAnchorX} ${pcAnchorY} L ${pcAnchorX} ${sigY} L 82 ${sigY} L 82 ${c1y} L ${c1x} ${c1y}`);
       }
 
-      // Compute approximate cable lengths along tray (+45cm slack for drop + service loop)
-      const dist1Cm = Math.round((Math.abs(pcAnchorX - 82) + Math.abs(pcAnchorY - sigY) + Math.abs(c1y - sigY)) / SCALE) + 45;
+      // Compute approximate cable lengths along actual routed path (+45cm slack for drop + service loop)
+      const dist1Cm = pcPos === 'hang_short'
+        ? Math.round((Math.abs(pcX - c1x) + Math.abs((pcY + 14) - c1y)) / SCALE) + 45
+        : Math.round((Math.abs(pcAnchorX - 82) + Math.abs(pcAnchorY - sigY) + Math.abs(c1y - sigY)) / SCALE) + 45;
       const dist2Cm = Math.round((Math.abs(pcAnchorX - c2x) + Math.abs(pcAnchorY - sigY) + Math.abs(c2y - sigY)) / SCALE) + 45;
       const recLen = (cm) => cm <= 190 ? '1.8–2m' : (cm <= 290 ? '3m' : '3–5m');
 
       if (pcPos === 'floor_right') {
         hintTxt = `Kệ sàn phải: thoáng chân, dễ vệ sinh • Dây DP/HDMI khuyến nghị: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}).`;
       } else if (pcPos === 'hang_short') {
-        hintTxt = `Treo gầm cánh 110×50: gần đầu gối & ổ điện tường trái — nên đo kỹ trước khi khoan • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`;
+        hintTxt = `Dưới cánh 110×50 (cánh dài ${deskLen}cm): sát ổ điện & ARM 1 nên dây rất gọn • DP/HDMI khuyến nghị: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 qua máng ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}). Chú ý lắp giá treo né ổ cắm & đầu gối.`;
       } else {
         hintTxt = `Treo gầm cánh ${deskLen}×40: case sâu 44cm sẽ nhô mép bàn ~4cm (dễ chạm ghế/chân). Khuyên đổi sang Kệ sàn phải • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`;
       }
