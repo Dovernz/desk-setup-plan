@@ -167,6 +167,47 @@
       vertical-align: middle;
     }
 
+    .size-select-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .size-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+
+    .size-select {
+      appearance: auto;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 30px;
+      transition: border-color 0.15s;
+    }
+
+    .size-select:hover,
+    .size-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .size-select { min-height: 34px; padding: 5px 8px; }
+    }
+
     /* SVG frame */
     .svg-frame {
       width: 100%;
@@ -295,15 +336,28 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
       <div class="flex flex-wrap items-center gap-3 min-w-0">
-        <div class="flex items-center gap-1">
-          <button id="btn200" onclick="setLen(200)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">200cm</button>
-          <button id="btn240" onclick="setLen(240)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">240cm</button>
-        </div>
-        <div class="flex items-center gap-1" role="group" aria-label="Chiều sâu cánh 110cm">
-          <span class="text-[var(--muted-foreground)] font-medium">Sâu 110:</span>
-          <button id="btnD50" onclick="setShortDepth(50)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">50cm</button>
-          <button id="btnD55" onclick="setShortDepth(55)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition">55cm</button>
-          <button id="btnD60" onclick="setShortDepth(60)" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">60cm</button>
+        <div class="size-select-group" role="group" aria-label="Chọn kích thước bàn">
+          <label class="size-select-wrap">Dài:
+            <select id="selLen" class="size-select" onchange="setLen(Number(this.value))">
+              <option value="200" selected>200 cm</option>
+              <option value="240">240 cm</option>
+            </select>
+          </label>
+          <label class="size-select-wrap">Sâu 110:
+            <select id="selShortDepth" class="size-select" onchange="setShortDepth(Number(this.value))">
+              <option value="50">50 cm</option>
+              <option value="55">55 cm</option>
+              <option value="60" selected>60 cm</option>
+            </select>
+          </label>
+          <label class="size-select-wrap">Sâu dài:
+            <select id="selLongDepth" class="size-select" onchange="setLongDepth(Number(this.value))">
+              <option value="40" selected>40 cm</option>
+              <option value="45">45 cm</option>
+              <option value="50">50 cm</option>
+              <option value="60">60 cm</option>
+            </select>
+          </label>
         </div>
         <div class="flex items-center gap-1">
           <button id="modeSplit" onclick="setLampMode('split')" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--success)] text-white font-medium transition">Luna DL01 (2 cánh 180°)</button>
@@ -447,9 +501,9 @@
 
         <!-- Khoảng trống thực tế 76cm giữa mép bàn 40cm (y=147) và giường (y=314) -->
         <rect id="legroomRect" x="193" y="147" width="308" height="167" fill="var(--success)" opacity="0.06" />
-        <line x1="336" y1="150" x2="336" y2="311" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="4,3" marker-start="url(#arrWarn)" marker-end="url(#arrWarn)" />
-        <rect x="262" y="218" width="148" height="24" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1" />
-        <text x="336" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">Hở 76 cm (chỗ ngồi)</text>
+        <line id="gapLine" x1="336" y1="150" x2="336" y2="311" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="4,3" marker-start="url(#arrWarn)" marker-end="url(#arrWarn)" />
+        <rect id="gapPill" x="262" y="218" width="148" height="24" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1" />
+        <text id="gapText" x="336" y="234" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">Hở 76 cm (chỗ ngồi)</text>
 
         <!-- Ghế ngồi tượng trưng -->
         <circle id="chairCircle" cx="242" cy="200" r="24" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4,2" />
@@ -668,6 +722,7 @@
     const X0 = 61, Y0 = 59, MAX_ARM_REACH = 58;
     let deskLen = 200;
     let shortDepth = 60;
+    let longDepth = 40;
     let edge = 'long';
     let lampMode = 'split';
     let arm1Dist = 0, arm2Dist = 0;
@@ -733,9 +788,19 @@
       badge.textContent = '✓ Phủ đều 2 màn';
       badge.style.background = '#16a34a';
       badge.style.color = '#ffffff';
-      document.getElementById('statusHint').textContent = bg
-        ? '2 Lightbar LB01: phủ đều 2 cánh + Backlight dịu mắt (không vướng arm/rèm)'
-        : '2 Lightbar LB01: chỉ bật đèn chiếu mặt bàn (chống lóa màn hình)';
+      const seatGapD = 120 - 4 - longDepth;
+      if (longDepth >= 50) {
+        const dc = seatGapD <= 60 ? '#dc2626' : '#d97706';
+        panel.style.borderColor = dc;
+        panel.style.background = seatGapD <= 60 ? 'rgba(220,38,38,0.1)' : 'rgba(245,158,11,0.12)';
+        badge.textContent = seatGapD <= 60 ? `⚠ Khe ngồi hẹp (${seatGapD}cm)` : `⚠ Hơi hẹp (${seatGapD}cm)`;
+        badge.style.background = dc;
+        document.getElementById('statusHint').textContent = `Cánh dài sâu ${longDepth}cm: khe kéo ghế với giường còn ${seatGapD}cm.`;
+      } else {
+        document.getElementById('statusHint').textContent = bg
+          ? '2 Lightbar LB01: phủ đều 2 cánh + Backlight dịu mắt (không vướng arm/rèm)'
+          : '2 Lightbar LB01: chỉ bật đèn chiếu mặt bàn (chống lóa màn hình)';
+      }
     }
 
     function updateMonitors() {
@@ -776,42 +841,95 @@
       else updateLamp();
     }
 
+    function getSeatGapColor(gapCm) {
+      if (gapCm <= 60) return '#dc2626';
+      if (gapCm < 70) return '#f59e0b';
+      return '#16a34a';
+    }
+
     function setShortDepth(d) {
       shortDepth = d;
-      const active = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition';
-      const idle = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition';
-      document.getElementById('btnD50').className = d === 50 ? active : idle;
-      document.getElementById('btnD55').className = d === 55 ? active : idle;
-      document.getElementById('btnD60').className = d === 60 ? active : idle;
+      const sel = document.getElementById('selShortDepth');
+      if (sel) sel.value = String(d);
+      setLen(deskLen);
+    }
+
+    function setLongDepth(d) {
+      longDepth = d;
+      const sel = document.getElementById('selLongDepth');
+      if (sel) sel.value = String(d);
       setLen(deskLen);
     }
 
     function setLen(cm) {
       deskLen = cm;
+      const selLen = document.getElementById('selLen');
+      if (selLen) selLen.value = String(cm);
       const x2 = X0 + cm * SCALE;
       const sx = X0 + shortDepth * SCALE;
+      const ly = Y0 + longDepth * SCALE;
       const sMidX = (X0 + sx) / 2;
       const midX = (sx + x2) / 2;
-      document.getElementById('deskShape').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L ${sx} 147 L ${sx} 301 L 61 301 Z`);
+      const lMidY = (Y0 + ly) / 2;
+      const seatGap = 120 - 4 - longDepth;
+      const gapColor = getSeatGapColor(seatGap);
+      const gapMidY = (ly + 314) / 2;
+      const gapX = Math.max(sx + 80, midX);
+
+      document.getElementById('deskShape').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} ${ly} L ${sx} ${ly} L ${sx} 301 L 61 301 Z`);
       document.getElementById('deskShortLabel').setAttribute('x', sMidX);
       document.getElementById('deskShortLabel').textContent = `110 x ${shortDepth}`;
       document.getElementById('dimShortLine').setAttribute('x2', sx);
       document.getElementById('dimShortText').setAttribute('x', sMidX);
       document.getElementById('dimShortText').textContent = `${shortDepth} cm`;
+
       const lr = document.getElementById('legroomRect');
       lr.setAttribute('x', sx);
+      lr.setAttribute('y', ly);
       lr.setAttribute('width', Math.max(80, x2 - sx));
-      const chairX = sx + 49;
+      lr.setAttribute('height', Math.max(40, 314 - ly));
+      lr.setAttribute('fill', gapColor);
+
+      const gapLine = document.getElementById('gapLine');
+      gapLine.setAttribute('x1', gapX);
+      gapLine.setAttribute('x2', gapX);
+      gapLine.setAttribute('y1', ly + 3);
+      gapLine.setAttribute('y2', 311);
+      gapLine.setAttribute('stroke', gapColor);
+
+      const gapPill = document.getElementById('gapPill');
+      gapPill.setAttribute('x', gapX - 74);
+      gapPill.setAttribute('y', gapMidY - 12);
+      gapPill.setAttribute('stroke', gapColor);
+
+      const gapText = document.getElementById('gapText');
+      gapText.setAttribute('x', gapX);
+      gapText.setAttribute('y', gapMidY + 4);
+      gapText.setAttribute('fill', gapColor);
+      gapText.textContent = `Hở ${seatGap} cm (chỗ ngồi)`;
+
+      const chairX = sx + 44;
+      const chairY = Math.min(282, ly + Math.min(52, Math.max(30, (314 - ly) * 0.42)));
       document.getElementById('chairCircle').setAttribute('cx', chairX);
+      document.getElementById('chairCircle').setAttribute('cy', chairY);
       document.getElementById('chairText').setAttribute('x', chairX);
+      document.getElementById('chairText').setAttribute('y', chairY + 4);
+
       document.getElementById('deskLongLabel').setAttribute('x', midX);
-      document.getElementById('deskLongLabel').textContent = `${cm} x 40 cm`;
+      document.getElementById('deskLongLabel').setAttribute('y', lMidY + 4);
+      document.getElementById('deskLongLabel').textContent = `${cm} x ${longDepth} cm`;
       document.getElementById('dimLongLine').setAttribute('x2', x2);
+      document.getElementById('dimLongLine').setAttribute('y1', ly + 13);
+      document.getElementById('dimLongLine').setAttribute('y2', ly + 13);
       document.getElementById('dimLongText').setAttribute('x', (X0 + x2) / 2);
+      document.getElementById('dimLongText').setAttribute('y', ly + 29);
       document.getElementById('dimLongText').textContent = `${cm} cm`;
       document.getElementById('dim40Line').setAttribute('x1', x2 + 13);
       document.getElementById('dim40Line').setAttribute('x2', x2 + 13);
+      document.getElementById('dim40Line').setAttribute('y2', ly);
       document.getElementById('dim40Text').setAttribute('x', x2 + 21);
+      document.getElementById('dim40Text').setAttribute('y', lMidY + 4);
+      document.getElementById('dim40Text').textContent = `${longDepth} cm`;
 
       const posSlider = document.getElementById('posSlider');
       const m2Slider = document.getElementById('m2Pos');
@@ -825,10 +943,6 @@
         if (Number(posSlider.value) > cm - 5) posSlider.value = cm - 5;
       }
 
-      const active = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition';
-      const idle = 'px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] font-medium transition';
-      document.getElementById('btn200').className = cm === 200 ? active : idle;
-      document.getElementById('btn240').className = cm === 240 ? active : idle;
       updateMonitors();
     }
 
@@ -975,6 +1089,11 @@
         if (!isWarn) hint = `Luna DL01: dải LED tỏa đều dọc thanh | trái ${openL}° • phải ${openR}° (tổng ${span}°/180°)`;
       }
 
+      const seatGap = 120 - 4 - longDepth;
+      if (!isWarn && longDepth >= 50) {
+        status = seatGap <= 60 ? `⚠ Khe ngồi hẹp (${seatGap}cm)` : `⚠ Hơi hẹp (${seatGap}cm)`;
+        hint = `Cánh dài sâu ${longDepth}cm làm khe kéo ghế còn ${seatGap}cm${seatGap <= 60 ? ' (khá chật khi kéo ghế)' : ' (nên cân nhắc 40–45cm)'}`;
+      }
       const dot = document.getElementById('lampDot');
       dot.setAttribute('cx', lx);
       dot.setAttribute('cy', ly);
@@ -985,12 +1104,15 @@
       txt.setAttribute('y', ly + 4);
       txt.textContent = letter;
 
+      const gapWarn = !isWarn && longDepth >= 50;
+      const panelColor = isWarn ? '#dc2626' : (gapWarn ? (seatGap <= 60 ? '#dc2626' : '#d97706') : '#16a34a');
+      const panelBg = isWarn ? 'rgba(220,38,38,0.1)' : (gapWarn ? (seatGap <= 60 ? 'rgba(220,38,38,0.1)' : 'rgba(245,158,11,0.12)') : 'rgba(22,163,74,0.08)');
       const panel = document.getElementById('statusPanel');
-      panel.style.borderColor = isWarn ? '#dc2626' : '#16a34a';
-      panel.style.background = isWarn ? 'rgba(220,38,38,0.1)' : 'rgba(22,163,74,0.08)';
+      panel.style.borderColor = panelColor;
+      panel.style.background = panelBg;
       const badge = document.getElementById('statusBadge');
       badge.textContent = status;
-      badge.style.background = isWarn ? '#dc2626' : '#16a34a';
+      badge.style.background = panelColor;
       badge.style.color = '#ffffff';
 
       document.getElementById('statusHint').textContent = hint;
@@ -1031,26 +1153,49 @@
       document.getElementById('uPowerWires').style.display = showPower ? '' : 'none';
       document.getElementById('uSignalWires').style.display = showSignal ? '' : 'none';
 
-      // Sync desk geometry 1:1 with Tab 1 (both deskLen and shortDepth)
+      // Sync desk geometry 1:1 with Tab 1 (deskLen, shortDepth, longDepth)
       const x2 = X0 + deskLen * SCALE;
       const sx = X0 + shortDepth * SCALE;
+      const ly = Y0 + longDepth * SCALE;
       const sMidX = (X0 + sx) / 2;
-      document.getElementById('uDeskOutline').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} 147 L ${sx} 147 L ${sx} 301 L 61 301 Z`);
-      document.getElementById('uFrameRails').setAttribute('d', `M 69 67 L ${x2 - 8} 67 L ${x2 - 8} 139 L ${sx - 8} 139 L ${sx - 8} 293 L 69 293 Z`);
-      document.getElementById('uCrossBrace').setAttribute('x2', sx - 8);
+      const seatGap = 120 - 4 - longDepth;
+      const gapColor = getSeatGapColor(seatGap);
+      document.getElementById('uDeskOutline').setAttribute('d', `M 61 59 L ${x2} 59 L ${x2} ${ly} L ${sx} ${ly} L ${sx} 301 L 61 301 Z`);
+      document.getElementById('uFrameRails').setAttribute('d', `M 69 67 L ${x2 - 8} 67 L ${x2 - 8} ${ly - 8} L ${sx - 8} ${ly - 8} L ${sx - 8} 293 L 69 293 Z`);
+      const uCross = document.getElementById('uCrossBrace');
+      uCross.setAttribute('y1', ly - 8);
+      uCross.setAttribute('y2', ly - 8);
+      uCross.setAttribute('x2', sx - 8);
       document.getElementById('uLegShortBot').setAttribute('x', sx - 14);
-      document.getElementById('uLegInner').setAttribute('x', sx - 14);
+      const uLegIn = document.getElementById('uLegInner');
+      uLegIn.setAttribute('x', sx - 14);
+      uLegIn.setAttribute('y', ly - 14);
       document.getElementById('uFrameLbl').setAttribute('x', sMidX);
       document.getElementById('uLegRightTop').setAttribute('x', x2 - 14);
-      document.getElementById('uLegRightBot').setAttribute('x', x2 - 14);
+      const uLegRB = document.getElementById('uLegRightBot');
+      uLegRB.setAttribute('x', x2 - 14);
+      uLegRB.setAttribute('y', ly - 14);
       const uLr = document.getElementById('uLegroom');
       uLr.setAttribute('x', sx);
-      uLr.setAttribute('width', Math.max(120, x2 - sx));
-      document.getElementById('uKneeZone').setAttribute('x', sx);
+      uLr.setAttribute('y', ly + 3);
+      uLr.setAttribute('width', Math.max(100, x2 - sx));
+      uLr.setAttribute('height', Math.max(40, 314 - ly - 3));
+      uLr.setAttribute('fill', gapColor);
+      const uKnee = document.getElementById('uKneeZone');
+      const kH = Math.min(82, Math.max(46, 314 - ly - 12));
+      const kY = ly + 6;
+      uKnee.setAttribute('x', sx);
+      uKnee.setAttribute('y', kY);
+      uKnee.setAttribute('height', kH);
       document.getElementById('uKneeLbl1').setAttribute('x', sx + 60);
-      document.getElementById('uKneeLbl2').setAttribute('x', sx + 60);
+      document.getElementById('uKneeLbl1').setAttribute('y', kY + kH / 2 - 4);
+      const uKnee2 = document.getElementById('uKneeLbl2');
+      uKnee2.setAttribute('x', sx + 60);
+      uKnee2.setAttribute('y', kY + kH / 2 + 10);
+      uKnee2.setAttribute('fill', gapColor);
+      uKnee2.textContent = `(hở chân ${seatGap} cm)`;
       document.getElementById('pcHangShort').textContent = `Dưới cánh 110×${shortDepth} (Đã chốt)`;
-      document.getElementById('pcHangLong').textContent = `Dưới cánh ${deskLen}×40`;
+      document.getElementById('pcHangLong').textContent = `Dưới cánh ${deskLen}×${longDepth}`;
       const noteShort = document.getElementById('noteShortDepth');
       if (noteShort) noteShort.textContent = `110×${shortDepth}`;
 
@@ -1142,13 +1287,21 @@
         pcStand.setAttribute('fill', '#16a34a');
         pcStand.style.display = '';
       } else {
-        // hang_long: case depth 44cm > desk depth 40cm => protrudes +4cm (~9px)
+        // hang_long: check actual overhang vs longDepth (case depth = 44cm)
         pcX = x2 - pcW - 18;
         pcY = Y0 + 4;
-        caseColor = '#dc2626';
-        isWarn = true;
-        badgeTxt = '⚠ Nhô mép +4cm';
-        warnLabel = 'Case 44cm > bàn 40cm';
+        const overhang = 44 - longDepth;
+        if (overhang > 0) {
+          caseColor = '#dc2626';
+          isWarn = true;
+          badgeTxt = `⚠ Nhô mép +${overhang}cm`;
+          warnLabel = `Case 44cm > bàn ${longDepth}cm`;
+        } else {
+          caseColor = '#16a34a';
+          isWarn = false;
+          badgeTxt = `✓ Vừa gầm (${longDepth}cm)`;
+          warnLabel = `Vừa gọn (dư ${Math.abs(overhang)}cm)`;
+        }
         pcAnchorX = pcX;
         pcAnchorY = pcY + 24;
         pcStand.style.display = 'none';
@@ -1166,7 +1319,7 @@
       pcSub.textContent = pcPos === 'floor_right' ? 'Kệ 22×44' : (pcPos === 'hang_short' ? 'Dọc 22×44' : '22×44×46');
       pcWarnLbl.setAttribute('x', pcPos === 'hang_short' ? pcX + pcW / 2 + 12 : pcX + pcW / 2);
       pcWarnLbl.setAttribute('y', pcPos === 'hang_short' ? pcY - 8 : pcY + pcD + 14);
-      pcWarnLbl.setAttribute('fill', pcPos === 'hang_short' ? '#4ade80' : '#f87171');
+      pcWarnLbl.setAttribute('fill', isWarn ? '#f87171' : '#4ade80');
       pcWarnLbl.textContent = warnLabel;
 
       const clearGrp = document.getElementById('uClearGroup');
@@ -1220,7 +1373,10 @@
         const totalSpareCm = shortDepth - 22;
         hintTxt = `Dưới cánh 110×${shortDepth} (cánh dài ${deskLen}cm): thoáng mép ghế ~${clearCm}cm (dư ${totalSpareCm}cm so với case 22cm) • DP/HDMI: Màn 1 ≈ ${(dist1Cm/100).toFixed(1)}m (mua ${recLen(dist1Cm)}), Màn 2 qua máng ≈ ${(dist2Cm/100).toFixed(1)}m (mua ${recLen(dist2Cm)}).`;
       } else {
-        hintTxt = `Treo gầm cánh ${deskLen}×40: case sâu 44cm sẽ nhô mép bàn ~4cm (dễ chạm ghế/chân). Khuyên đổi sang Kệ sàn phải • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`;
+        const overhangH = 44 - longDepth;
+        hintTxt = overhangH > 0
+          ? `Treo gầm cánh ${deskLen}×${longDepth}: case sâu 44cm sẽ nhô mép bàn ~${overhangH}cm (dễ chạm ghế/chân) • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`
+          : `Treo gầm cánh ${deskLen}×${longDepth}: case 22×44cm lọt gọn trong bàn (dư ${Math.abs(overhangH)}cm), khe ngồi còn ${seatGap}cm • DP/HDMI: Màn 1 ${recLen(dist1Cm)}, Màn 2 ${recLen(dist2Cm)}.`;
       }
 
       const panel = document.getElementById('underStatusPanel');
@@ -1239,6 +1395,7 @@
       updateUnder();
     };
     setShortDepth(60);
+    setLongDepth(40);
     updateUnder();
   </script>
 </body>
