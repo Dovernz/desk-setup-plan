@@ -739,40 +739,68 @@
   <script>
 
     const SCALE = 2.2;
-    const X0 = 61, Y0 = 59, MAX_ARM_REACH = 58;
+    const X0 = 61, Y0 = 59;
+    const ARM_L1 = 29, ARM_L2 = 29, MAX_ARM_REACH = ARM_L1 + ARM_L2;
+    const WALL_LEFT_X = 52, WALL_TOP_Y = 50, CURTAIN_Y = 57;
+    const MON_HALF_PX = (54 * SCALE) / 2;
+    const VESA_OFFSET_PX = 2.5 * SCALE;
     let deskLen = 200;
     let shortDepth = 60;
     let longDepth = 40;
     let edge = 'long';
     let lampMode = 'split';
     let arm1Dist = 0, arm2Dist = 0;
+    let monWallWarn = '';
 
-    function drawArmLink(segId, elbowId, cx, cy, mx, my, bendSign) {
-      const dx = mx - cx, dy = my - cy;
+    function drawArmLink(segId, elbowId, cx, cy, vx, vy, wallPref) {
+      const L1 = ARM_L1 * SCALE;
+      const L2 = ARM_L2 * SCALE;
+      const dx = vx - cx, dy = vy - cy;
       const dist = Math.hypot(dx, dy);
-      const halfMax = (MAX_ARM_REACH * SCALE) / 2;
       const seg = document.getElementById(segId);
       const elbow = document.getElementById(elbowId);
-      if (dist > 2 * halfMax) {
-        seg.setAttribute('points', `${cx},${cy} ${mx},${my}`);
+
+      if (dist > L1 + L2) {
+        seg.setAttribute('points', `${cx},${cy} ${vx},${vy}`);
         seg.setAttribute('stroke', '#ef4444');
         seg.setAttribute('stroke-dasharray', '4,3');
-        elbow.setAttribute('cx', (cx + mx) / 2);
-        elbow.setAttribute('cy', (cy + my) / 2);
+        elbow.setAttribute('cx', (cx + vx) / 2);
+        elbow.setAttribute('cy', (cy + vy) / 2);
         elbow.setAttribute('fill', '#ef4444');
-      } else {
-        const h = Math.sqrt(Math.max(0, halfMax * halfMax - (dist / 2) * (dist / 2)));
-        const ux = dist > 0.01 ? -dy / dist : 0;
-        const uy = dist > 0.01 ? dx / dist : 1;
-        const ex = (cx + mx) / 2 + ux * Math.min(h, 28) * bendSign;
-        const ey = (cy + my) / 2 + uy * Math.min(h, 28) * bendSign;
-        seg.setAttribute('points', `${cx},${cy} ${ex},${ey} ${mx},${my}`);
-        seg.setAttribute('stroke', '#38bdf8');
-        seg.removeAttribute('stroke-dasharray');
-        elbow.setAttribute('cx', ex);
-        elbow.setAttribute('cy', ey);
-        elbow.setAttribute('fill', '#0284c7');
+        return dist / SCALE;
       }
+
+      // Clamp minimum safe distance (2cm) to prevent division by zero / NaN
+      const safeD = Math.max(dist, 2 * SCALE);
+      const ux = dist > 0.01 ? dx / dist : (wallPref === 'left' ? 1 : 0);
+      const uy = dist > 0.01 ? dy / dist : (wallPref === 'left' ? 0 : 1);
+      const a = (L1 * L1 - L2 * L2 + safeD * safeD) / (2 * safeD);
+      const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+      const bx = cx + ux * a;
+      const by = cy + uy * a;
+      const px = -uy;
+      const py = ux;
+
+      const eA = { x: bx + px * h, y: by + py * h };
+      const eB = { x: bx - px * h, y: by - py * h };
+
+      const scoreElbow = (e) => {
+        let penalty = 0;
+        if (e.x < WALL_LEFT_X + 2) penalty += 10000 + (WALL_LEFT_X + 2 - e.x) * 100;
+        if (e.y < WALL_TOP_Y + 2) penalty += 10000 + (WALL_TOP_Y + 2 - e.y) * 100;
+        // Prefer realistic elbow tucked near back wall side (inside room)
+        if (wallPref === 'left') penalty += Math.abs(e.x - cx) * 0.4;
+        else penalty += Math.abs(e.y - cy) * 0.4;
+        return penalty;
+      };
+
+      const best = scoreElbow(eA) <= scoreElbow(eB) ? eA : eB;
+      seg.setAttribute('points', `${cx},${cy} ${best.x},${best.y} ${vx},${vy}`);
+      seg.setAttribute('stroke', '#38bdf8');
+      seg.removeAttribute('stroke-dasharray');
+      elbow.setAttribute('cx', best.x);
+      elbow.setAttribute('cy', best.y);
+      elbow.setAttribute('fill', '#0284c7');
       return dist / SCALE;
     }
 
@@ -809,7 +837,19 @@
       badge.style.background = '#16a34a';
       badge.style.color = '#ffffff';
       const seatGapD = 120 - 4 - longDepth;
-      if (longDepth >= 50) {
+      if (arm1Dist > MAX_ARM_REACH || arm2Dist > MAX_ARM_REACH) {
+        panel.style.borderColor = '#dc2626';
+        panel.style.background = 'rgba(220,38,38,0.1)';
+        badge.textContent = arm1Dist > MAX_ARM_REACH ? '⚠ ARM 1 quá tầm' : '⚠ ARM 2 quá tầm';
+        badge.style.background = '#dc2626';
+        document.getElementById('statusHint').textContent = `ARM đang vươn vượt ${MAX_ARM_REACH}cm (L1=29, L2=29cm).`;
+      } else if (monWallWarn) {
+        panel.style.borderColor = '#dc2626';
+        panel.style.background = 'rgba(220,38,38,0.1)';
+        badge.textContent = `⚠ ${monWallWarn}`;
+        badge.style.background = '#dc2626';
+        document.getElementById('statusHint').textContent = 'Giảm góc xoay hoặc tăng độ Vươn để né tường/rèm.';
+      } else if (longDepth >= 50) {
         const dc = seatGapD <= 60 ? '#dc2626' : '#d97706';
         panel.style.borderColor = dc;
         panel.style.background = seatGapD <= 60 ? 'rgba(220,38,38,0.1)' : 'rgba(245,158,11,0.12)';
@@ -855,15 +895,42 @@
 
       const c1x = X0, c1y = Y0 + a1Pos * SCALE;
       const m1y = 183 + dy1;
+      const rad1 = (a1 * Math.PI) / 180;
+      const v1x = m1x - Math.cos(rad1) * VESA_OFFSET_PX;
+      const v1y = m1y - Math.sin(rad1) * VESA_OFFSET_PX;
       document.getElementById('arm1Clamp').setAttribute('x', c1x - 6);
       document.getElementById('arm1Clamp').setAttribute('y', c1y - 6);
-      arm1Dist = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, m1x, m1y, -1);
+      arm1Dist = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, v1x, v1y, 'left');
 
       const c2x = X0 + a2Pos * SCALE, c2y = Y0;
       const m2x = 214 + dx2;
+      const rad2 = (a2 * Math.PI) / 180;
+      const v2x = m2x + Math.sin(rad2) * VESA_OFFSET_PX;
+      const v2y = m2y - Math.cos(rad2) * VESA_OFFSET_PX;
       document.getElementById('arm2Clamp').setAttribute('x', c2x - 6);
       document.getElementById('arm2Clamp').setAttribute('y', c2y - 6);
-      arm2Dist = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, m2x, m2y, 1);
+      arm2Dist = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, v2x, v2y, 'top');
+
+      // Check real rotated 24" monitor endpoints against left wall & window/curtain wall
+      const m1e1x = m1x - Math.sin(rad1) * MON_HALF_PX;
+      const m1e1y = m1y + Math.cos(rad1) * MON_HALF_PX;
+      const m1e2x = m1x + Math.sin(rad1) * MON_HALF_PX;
+      const m1e2y = m1y - Math.cos(rad1) * MON_HALF_PX;
+      const m2e1x = m2x - Math.cos(rad2) * MON_HALF_PX;
+      const m2e1y = m2y - Math.sin(rad2) * MON_HALF_PX;
+      const m2e2x = m2x + Math.cos(rad2) * MON_HALF_PX;
+      const m2e2y = m2y + Math.sin(rad2) * MON_HALF_PX;
+
+      monWallWarn = '';
+      if (Math.min(m1e1x, m1e2x) < WALL_LEFT_X) {
+        monWallWarn = 'Màn 1 chạm tường trái';
+      } else if (Math.min(m1e1y, m1e2y) < CURTAIN_Y) {
+        monWallWarn = 'Màn 1 chạm tường/rèm cửa sổ';
+      } else if (Math.min(m2e1y, m2e2y) < CURTAIN_Y) {
+        monWallWarn = 'Màn 2 chạm tường/rèm cửa sổ';
+      } else if (Math.min(m2e1x, m2e2x) < WALL_LEFT_X) {
+        monWallWarn = 'Màn 2 chạm tường trái';
+      }
 
       if (lampMode === 'dual') updateDual();
       else updateLamp();
@@ -1056,6 +1123,10 @@
         isWarn = true;
         status = '⚠ Màn 2 vượt mép bàn';
         hint = `Màn 2 vươn ${m2R}cm > sâu bàn dài ${longDepth}cm`;
+      } else if (!isWarn && monWallWarn) {
+        isWarn = true;
+        status = `⚠ ${monWallWarn}`;
+        hint = 'Giảm góc xoay hoặc tăng độ Vươn để đầu mút màn 24″ không cấn tường/rèm';
       }
 
       // Build light cone path (66 deg spread, radius 270px ~ 123cm)
