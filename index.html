@@ -419,6 +419,10 @@
             <input id="m1ArmPos" type="range" min="8" max="105" value="88" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
             <span id="m1ArmReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">88cm</span>
           </label>
+          <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Vươn
+            <input id="m1Reach" type="range" min="5" max="45" value="10" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
+            <span id="m1ReachReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">10cm</span>
+          </label>
           <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Góc
             <input id="m1Ang" type="range" min="-45" max="45" value="-12" oninput="updateMonitors()" class="w-14 accent-[#0ea5e9]" />
             <span id="m1Readout" class="font-mono tabular-nums text-[var(--foreground)] w-9">-12°</span>
@@ -433,6 +437,10 @@
           <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Kẹp ARM 2
             <input id="m2ArmPos" type="range" min="10" max="190" value="70" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
             <span id="m2ArmReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">70cm</span>
+          </label>
+          <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Vươn
+            <input id="m2Reach" type="range" min="5" max="45" value="9" oninput="updateMonitors()" class="w-16 accent-[#0ea5e9]" />
+            <span id="m2ReachReadout" class="font-mono tabular-nums text-[var(--foreground)] w-10">9cm</span>
           </label>
           <label class="flex items-center gap-1 text-[var(--muted-foreground)] font-normal">Góc
             <input id="m2Ang" type="range" min="-45" max="45" value="8" oninput="updateMonitors()" class="w-14 accent-[#0ea5e9]" />
@@ -818,33 +826,41 @@
     function updateMonitors() {
       const p1 = Number(document.getElementById('m1Pos').value);
       const a1Pos = Number(document.getElementById('m1ArmPos').value);
+      const r1 = Number(document.getElementById('m1Reach').value);
       const a1 = Number(document.getElementById('m1Ang').value);
       const p2 = Number(document.getElementById('m2Pos').value);
       const a2Pos = Number(document.getElementById('m2ArmPos').value);
+      const r2 = Number(document.getElementById('m2Reach').value);
       const a2 = Number(document.getElementById('m2Ang').value);
       document.getElementById('m1PosReadout').textContent = `${p1}cm`;
       document.getElementById('m1ArmReadout').textContent = `${a1Pos}cm`;
+      document.getElementById('m1ReachReadout').textContent = `${r1}cm`;
       document.getElementById('m1Readout').textContent = `${a1}°`;
       document.getElementById('m2PosReadout').textContent = `${p2}cm`;
       document.getElementById('m2ArmReadout').textContent = `${a2Pos}cm`;
+      document.getElementById('m2ReachReadout').textContent = `${r2}cm`;
       document.getElementById('m2Readout').textContent = `${a2}°`;
 
-      // Base reference: M1 at y=183 (~56cm from top), M2 at x=214 (~70cm from left)
+      // Base reference: M1 at (82, 183) (~9.5cm from left, ~56cm from top), M2 at (214, 79) (~70cm from left, ~9.1cm from top)
+      const m1x = X0 + r1 * SCALE;
+      const m2y = Y0 + r2 * SCALE;
+      const dx1 = m1x - 82;
       const dy1 = (p1 - 56) * SCALE;
       const dx2 = (p2 - 70) * SCALE;
-      document.getElementById('m1Root').setAttribute('transform', `translate(0, ${dy1})`);
+      const dy2 = m2y - 79;
+      document.getElementById('m1Root').setAttribute('transform', `translate(${dx1}, ${dy1})`);
       document.getElementById('m1Group').setAttribute('transform', `rotate(${a1} 82 183)`);
-      document.getElementById('m2Root').setAttribute('transform', `translate(${dx2}, 0)`);
+      document.getElementById('m2Root').setAttribute('transform', `translate(${dx2}, ${dy2})`);
       document.getElementById('m2Group').setAttribute('transform', `rotate(${a2} 214 79)`);
 
       const c1x = X0, c1y = Y0 + a1Pos * SCALE;
-      const m1x = 82, m1y = 183 + dy1;
+      const m1y = 183 + dy1;
       document.getElementById('arm1Clamp').setAttribute('x', c1x - 6);
       document.getElementById('arm1Clamp').setAttribute('y', c1y - 6);
       arm1Dist = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, m1x, m1y, -1);
 
       const c2x = X0 + a2Pos * SCALE, c2y = Y0;
-      const m2x = 214 + dx2, m2y = 79;
+      const m2x = 214 + dx2;
       document.getElementById('arm2Clamp').setAttribute('x', c2x - 6);
       document.getElementById('arm2Clamp').setAttribute('y', c2y - 6);
       arm2Dist = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, m2x, m2y, 1);
@@ -1029,6 +1045,17 @@
         isWarn = true;
         status = '⚠ ARM 2 quá tầm';
         hint = `ARM 2 đang vươn ${Math.round(arm2Dist)}cm (> ${MAX_ARM_REACH}cm tối đa)`;
+      }
+      const m1R = Number(document.getElementById('m1Reach').value);
+      const m2R = Number(document.getElementById('m2Reach').value);
+      if (!isWarn && m1R > shortDepth) {
+        isWarn = true;
+        status = '⚠ Màn 1 vượt mép bàn';
+        hint = `Màn 1 vươn ${m1R}cm > sâu bàn ngắn ${shortDepth}cm`;
+      } else if (!isWarn && m2R > longDepth) {
+        isWarn = true;
+        status = '⚠ Màn 2 vượt mép bàn';
+        hint = `Màn 2 vươn ${m2R}cm > sâu bàn dài ${longDepth}cm`;
       }
 
       // Build light cone path (66 deg spread, radius 270px ~ 123cm)
