@@ -605,7 +605,7 @@
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
       <span><strong class="text-[var(--success)]">●</strong> Thoáng đẹp</span>
       <span><strong class="text-[var(--error)]">●</strong> Trùng ARM / dây kéo rèm</span>
-      <span><strong class="text-[#0ea5e9]">■</strong> 2 ARM &amp; màn 24″ (rộng ≈ 54 cm)</span>
+      <span><strong class="text-[#0ea5e9]">■</strong> 2 ARM T6 V2 (L1=22.5, L2=26.5, max 49cm) &amp; màn 24″ (≈ 54 cm)</span>
     </div>
   
       </div>
@@ -756,10 +756,13 @@
 
     const SCALE = 2.2;
     const X0 = 61, Y0 = 59;
-    const ARM_L1 = 29, ARM_L2 = 29, MAX_ARM_REACH = ARM_L1 + ARM_L2;
+    // HyperWork T6 V2 real mechanical specs
+    const ARM_L1 = 22.5, ARM_L2 = 26.5, MAX_ARM_REACH = ARM_L1 + ARM_L2; // 49 cm
+    const ELBOW_MIN_X = 56, ELBOW_MIN_Y = 54;
+    const MIN_FOLD_DEG = 18;
     const WALL_LEFT_X = 52, WALL_TOP_Y = 50, CURTAIN_Y = 57;
     const MON_HALF_PX = (54 * SCALE) / 2;
-    const VESA_OFFSET_PX = 2.5 * SCALE;
+    const VESA_OFFSET_PX = 3.5 * SCALE;
     let deskLen = 200;
     let shortDepth = 60;
     let longDepth = 40;
@@ -783,62 +786,99 @@
       const seg = document.getElementById(segId);
       const elbow = document.getElementById(elbowId);
 
+      // Over max reach (> 49cm): straight red dashed line
       if (dist > L1 + L2) {
-        seg.setAttribute('points', `${cx},${cy} ${vx},${vy}`);
+        const mx = cx + (dx / Math.max(dist, 0.01)) * L1;
+        const my = cy + (dy / Math.max(dist, 0.01)) * L1;
+        seg.setAttribute('points', `${cx},${cy} ${mx},${my} ${vx},${vy}`);
         seg.setAttribute('stroke', '#ef4444');
         seg.setAttribute('stroke-dasharray', '4,3');
-        elbow.setAttribute('cx', (cx + vx) / 2);
-        elbow.setAttribute('cy', (cy + vy) / 2);
+        elbow.setAttribute('cx', mx);
+        elbow.setAttribute('cy', my);
         elbow.setAttribute('fill', '#ef4444');
-        return { dist: dist / SCALE, wallHit: '' };
+        return { dist: dist / SCALE, wallHit: '', tightWall: false, badFold: false, foldDeg: 180 };
       }
 
-      // Clamp minimum safe distance (2cm) to prevent division by zero / NaN
-      const safeD = Math.max(dist, 2 * SCALE);
+      const evalElbow = (e) => {
+        const outWall = (e.x < ELBOW_MIN_X) || (e.y < ELBOW_MIN_Y);
+        const dotFront = (e.x - vx) * frontNx + (e.y - vy) * frontNy;
+        const crossMon = (mE1x !== undefined) && (
+          segIntersect(cx, cy, e.x, e.y, mE1x, mE1y, mE2x, mE2y) ||
+          segIntersect(e.x, e.y, vx, vy, mE1x, mE1y, mE2x, mE2y)
+        );
+        const hitScreen = (dotFront > 2) || crossMon;
+        // Interior elbow angle between (clamp - e) and (vesa - e)
+        const v1x = cx - e.x, v1y = cy - e.y;
+        const v2x = vx - e.x, v2y = vy - e.y;
+        const n1 = Math.hypot(v1x, v1y) || 1;
+        const n2 = Math.hypot(v2x, v2y) || 1;
+        const cosAng = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (n1 * n2)));
+        const foldDeg = Math.round((Math.acos(cosAng) * 180) / Math.PI);
+        const badFoldAngle = foldDeg < MIN_FOLD_DEG;
+
+        // Tier priority:
+        // 0: !outWall && !hitScreen && !badFoldAngle
+        // 1: !outWall && !hitScreen
+        // 2: !outWall (auto-flip inside room, NEVER pierce wall!)
+        // 3: outWall (last resort, will trigger sweep fallback below)
+        let tier = 3;
+        if (!outWall && !hitScreen && !badFoldAngle) tier = 0;
+        else if (!outWall && !hitScreen) tier = 1;
+        else if (!outWall) tier = 2;
+
+        // Tie-breaker: prefer natural open fold (~110°) & tucked closer to desk rear
+        const naturalScore = Math.abs(foldDeg - 110) * 0.5 + (wallPref === 'left' ? Math.abs(e.x - cx) * 0.2 : Math.abs(e.y - cy) * 0.2);
+        return { x: e.x, y: e.y, outWall, hitScreen, badFoldAngle, foldDeg, tier, score: tier * 10000 + naturalScore };
+      };
+
+      // Solve exact 2-link IK with unequal lengths L1=22.5, L2=26.5
+      const minD = Math.max(Math.abs(L1 - L2) + 0.5, 2 * SCALE);
+      const safeD = Math.max(dist, minD);
       const ux = dist > 0.01 ? dx / dist : (wallPref === 'left' ? 1 : 0);
       const uy = dist > 0.01 ? dy / dist : (wallPref === 'left' ? 0 : 1);
       const a = (L1 * L1 - L2 * L2 + safeD * safeD) / (2 * safeD);
       const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
       const bx = cx + ux * a;
       const by = cy + uy * a;
-      const px = -uy;
-      const py = ux;
+      const px = -uy, py = ux;
 
-      const eA = { x: bx + px * h, y: by + py * h };
-      const eB = { x: bx - px * h, y: by - py * h };
+      const cA = evalElbow({ x: bx + px * h, y: by + py * h });
+      const cB = evalElbow({ x: bx - px * h, y: by - py * h });
+      let best = cA.score <= cB.score ? cA : cB;
+      let tightWall = false;
 
-      const scoreElbow = (e) => {
-        let penalty = 0;
-        // PRIORITY #1 (HARD): NEVER flip elbow to the front of the screen or cross monitor line!
-        const dotFront = (e.x - vx) * frontNx + (e.y - vy) * frontNy;
-        if (dotFront > 0) penalty += 50000 + dotFront * 100;
-        if (mE1x !== undefined && (
-            segIntersect(cx, cy, e.x, e.y, mE1x, mE1y, mE2x, mE2y) ||
-            segIntersect(e.x, e.y, vx, vy, mE1x, mE1y, mE2x, mE2y)
-        )) {
-          penalty += 50000;
+      // Fallback sweep: if BOTH exact IK elbows exit walls, sweep L1 around clamp INSIDE room (x>=56, y>=54)
+      if (best.outWall) {
+        tightWall = true;
+        let sweepBest = null;
+        for (let deg = 0; deg < 360; deg += 4) {
+          const r = (deg * Math.PI) / 180;
+          const ex = cx + Math.cos(r) * L1;
+          const ey = cy + Math.sin(r) * L1;
+          if (ex < ELBOW_MIN_X || ey < ELBOW_MIN_Y) continue;
+          const err = Math.abs(Math.hypot(vx - ex, vy - ey) - L2);
+          const dotF = (ex - vx) * frontNx + (ey - vy) * frontNy;
+          const s = err + (dotF > 2 ? 200 : 0);
+          if (!sweepBest || s < sweepBest.s) sweepBest = { x: ex, y: ey, s };
         }
-        // PRIORITY #2: prefer staying inside room walls (if both are behind screen)
-        if (e.x < WALL_LEFT_X + 2) penalty += 500 + (WALL_LEFT_X + 2 - e.x) * 20;
-        if (e.y < WALL_TOP_Y + 2) penalty += 500 + (WALL_TOP_Y + 2 - e.y) * 20;
-        // Tie-breaker: tuck elbow neatly closer to clamp rail
-        if (wallPref === 'left') penalty += Math.abs(e.x - cx) * 0.4;
-        else penalty += Math.abs(e.y - cy) * 0.4;
-        return penalty;
-      };
+        if (sweepBest) {
+          const ev = evalElbow(sweepBest);
+          best = ev;
+        } else {
+          best.x = Math.max(ELBOW_MIN_X, best.x);
+          best.y = Math.max(ELBOW_MIN_Y, best.y);
+        }
+      }
 
-      const best = scoreElbow(eA) <= scoreElbow(eB) ? eA : eB;
-      const hitsLeft = best.x < WALL_LEFT_X + 1;
-      const hitsTop = best.y < WALL_TOP_Y + 1;
-      const isWallHit = hitsLeft || hitsTop;
+      const isWarnArm = tightWall || best.badFoldAngle;
       seg.setAttribute('points', `${cx},${cy} ${best.x},${best.y} ${vx},${vy}`);
-      seg.setAttribute('stroke', isWallHit ? '#f59e0b' : '#38bdf8');
-      if (isWallHit) seg.setAttribute('stroke-dasharray', '4,3');
+      seg.setAttribute('stroke', isWarnArm ? '#f59e0b' : '#38bdf8');
+      if (tightWall) seg.setAttribute('stroke-dasharray', '4,3');
       else seg.removeAttribute('stroke-dasharray');
       elbow.setAttribute('cx', best.x);
       elbow.setAttribute('cy', best.y);
-      elbow.setAttribute('fill', isWallHit ? '#f59e0b' : '#0284c7');
-      return { dist: dist / SCALE, wallHit: hitsLeft ? 'left' : (hitsTop ? 'top' : '') };
+      elbow.setAttribute('fill', isWarnArm ? '#f59e0b' : '#0284c7');
+      return { dist: dist / SCALE, wallHit: '', tightWall, badFold: best.badFoldAngle, foldDeg: best.foldDeg };
     }
 
     function setLampMode(mode) {
@@ -879,7 +919,7 @@
         panel.style.background = 'rgba(220,38,38,0.1)';
         badge.textContent = arm1Dist > MAX_ARM_REACH ? '⚠ ARM 1 quá tầm' : '⚠ ARM 2 quá tầm';
         badge.style.background = '#dc2626';
-        document.getElementById('statusHint').textContent = `ARM đang vươn vượt ${MAX_ARM_REACH}cm (L1=29, L2=29cm).`;
+        document.getElementById('statusHint').textContent = `ARM đang vươn vượt ${MAX_ARM_REACH}cm (T6 V2: L1=22.5, L2=26.5cm).`;
       } else if (monWallWarn) {
         panel.style.borderColor = '#dc2626';
         panel.style.background = 'rgba(220,38,38,0.1)';
@@ -968,14 +1008,10 @@
       arm2Dist = res2.dist;
 
       armWallWarn = '';
-      if (res1.wallHit) {
-        armWallWarn = res1.wallHit === 'left'
-          ? 'ARM 1 khuỷu cấn tường trái — tăng độ Vươn hoặc dịch kẹp ARM'
-          : 'ARM 1 khuỷu cấn tường/rèm — tăng độ Vươn hoặc dịch kẹp ARM';
-      } else if (res2.wallHit) {
-        armWallWarn = res2.wallHit === 'top'
-          ? 'ARM 2 khuỷu cấn tường/rèm — tăng độ Vươn hoặc dịch kẹp ARM'
-          : 'ARM 2 khuỷu cấn tường trái — tăng độ Vươn hoặc dịch kẹp ARM';
+      if (res1.tightWall || res2.tightWall) {
+        armWallWarn = 'T6 V2: vị trí sát tường — tăng Vươn ≥ 12–15cm hoặc dịch Kẹp ARM';
+      } else if (res1.badFold || res2.badFold) {
+        armWallWarn = `T6 V2: góc khuỷu gập gắt (< ${MIN_FOLD_DEG}°) — tăng Vươn hoặc dịch Kẹp ARM`;
       }
 
       monWallWarn = '';
@@ -1164,11 +1200,11 @@
       if (!isWarn && arm1Dist > MAX_ARM_REACH) {
         isWarn = true;
         status = '⚠ ARM 1 quá tầm';
-        hint = `ARM 1 đang vươn ${Math.round(arm1Dist)}cm (> ${MAX_ARM_REACH}cm tối đa)`;
+        hint = `T6 V2 ARM 1 vươn ${Math.round(arm1Dist)}cm (> ${MAX_ARM_REACH}cm tối đa)`;
       } else if (!isWarn && arm2Dist > MAX_ARM_REACH) {
         isWarn = true;
         status = '⚠ ARM 2 quá tầm';
-        hint = `ARM 2 đang vươn ${Math.round(arm2Dist)}cm (> ${MAX_ARM_REACH}cm tối đa)`;
+        hint = `T6 V2 ARM 2 vươn ${Math.round(arm2Dist)}cm (> ${MAX_ARM_REACH}cm tối đa)`;
       }
       const m1R = Number(document.getElementById('m1Reach').value);
       const m2R = Number(document.getElementById('m2Reach').value);
@@ -1186,7 +1222,7 @@
         hint = 'Giảm góc xoay hoặc tăng độ Vươn để đầu mút màn 24″ không cấn tường/rèm';
       } else if (!isWarn && armWallWarn) {
         isWarn = true;
-        status = '⚠ Khuỷu ARM cấn tường';
+        status = 'ℹ T6 V2 sát tường';
         hint = armWallWarn;
       }
 
