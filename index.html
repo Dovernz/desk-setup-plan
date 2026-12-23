@@ -465,6 +465,14 @@
             <stop offset="65%" stop-color="#facc15" stop-opacity="0.20" />
             <stop offset="100%" stop-color="#facc15" stop-opacity="0.02" />
           </radialGradient>
+          <linearGradient id="monGlowRight" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="monGlowDown" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </linearGradient>
         </defs>
 
         <!-- Tường cửa sổ (ngang trên) & Tường trái (dọc) -->
@@ -527,13 +535,23 @@
         <circle id="chairCircle" cx="242" cy="200" r="24" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="4,2" />
         <text id="chairText" x="242" y="204" text-anchor="middle" font-size="11" fill="var(--muted-foreground)">Ghế</text>
 
-        <!-- ARM 1 & Màn 1 (ngàm kẹp tách riêng, tay arm co duỗi) -->
-        <polyline id="arm1Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
-        <circle id="arm1Elbow" cx="61" cy="200" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
-        <rect id="arm1Clamp" x="55" y="246" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
+        <!-- Lớp dưới: Cả 2 cánh ARM luôn vẽ TRƯỚC để nằm phía sau màn hình -->
+        <g id="armsLayer">
+          <polyline id="arm1Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+          <circle id="arm1Elbow" cx="61" cy="200" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
+          <rect id="arm1Clamp" x="55" y="246" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
+
+          <polyline id="arm2Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
+          <circle id="arm2Elbow" cx="215" cy="68" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
+          <rect id="arm2Clamp" x="209" y="53" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
+        </g>
+
+        <!-- Lớp trên: 2 Màn hình 24″ kèm luồng sáng nhẹ hắt ra mặt trước -->
         <g id="m1Root">
           <g id="m1Group" transform="rotate(-12 82 183)">
-            <rect x="78" y="123.5" width="8" height="119" rx="2" fill="#0ea5e9" opacity="0.95" />
+            <path d="M 86 123.5 L 134 109 L 134 257 L 86 242.5 Z" fill="url(#monGlowRight)" pointer-events="none" />
+            <rect x="78" y="123.5" width="8" height="119" rx="2" fill="#0284c7" stroke="#0c4a6e" stroke-width="0.6" />
+            <line x1="86" y1="124.5" x2="86" y2="241.5" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" />
             <g id="lb1Group" class="hidden">
               <path id="lb1Back" d="M 78 160 L 42 146 L 42 220 L 78 206 Z" fill="#fef08a" opacity="0.28" />
               <path d="M 86 156 L 195 128 L 195 238 L 86 210 Z" fill="url(#lampGlow)" />
@@ -543,13 +561,11 @@
           <text id="m1Label" x="95" y="185" font-size="11" font-weight="600" fill="#e0f2fe">Màn 1 (24″)</text>
         </g>
 
-        <!-- ARM 2 & Màn 2 (ngàm kẹp tách riêng, tay arm co duỗi) -->
-        <polyline id="arm2Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
-        <circle id="arm2Elbow" cx="215" cy="68" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
-        <rect id="arm2Clamp" x="209" y="53" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
         <g id="m2Root">
           <g id="m2Group" transform="rotate(8 214 79)">
-            <rect x="154.5" y="75" width="119" height="8" rx="2" fill="#0ea5e9" opacity="0.95" />
+            <path d="M 154.5 83 L 140 131 L 288 131 L 273.5 83 Z" fill="url(#monGlowDown)" pointer-events="none" />
+            <rect x="154.5" y="75" width="119" height="8" rx="2" fill="#0284c7" stroke="#0c4a6e" stroke-width="0.6" />
+            <line x1="155.5" y1="83" x2="272.5" y2="83" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" />
             <g id="lb2Group" class="hidden">
               <path id="lb2Back" d="M 186 75 L 172 44 L 256 44 L 242 75 Z" fill="#fef08a" opacity="0.28" />
               <path d="M 180 83 L 148 188 L 280 188 L 248 83 Z" fill="url(#lampGlow)" />
@@ -751,8 +767,15 @@
     let lampMode = 'split';
     let arm1Dist = 0, arm2Dist = 0;
     let monWallWarn = '';
+    let armWallWarn = '';
 
-    function drawArmLink(segId, elbowId, cx, cy, vx, vy, wallPref) {
+    function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const ccw = (px, py, qx, qy, rx, ry) => (ry - py) * (qx - px) > (qy - py) * (rx - px);
+      return ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
+             ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
+    }
+
+    function drawArmLink(segId, elbowId, cx, cy, vx, vy, wallPref, frontNx, frontNy, mE1x, mE1y, mE2x, mE2y) {
       const L1 = ARM_L1 * SCALE;
       const L2 = ARM_L2 * SCALE;
       const dx = vx - cx, dy = vy - cy;
@@ -767,7 +790,7 @@
         elbow.setAttribute('cx', (cx + vx) / 2);
         elbow.setAttribute('cy', (cy + vy) / 2);
         elbow.setAttribute('fill', '#ef4444');
-        return dist / SCALE;
+        return { dist: dist / SCALE, wallHit: '' };
       }
 
       // Clamp minimum safe distance (2cm) to prevent division by zero / NaN
@@ -786,22 +809,36 @@
 
       const scoreElbow = (e) => {
         let penalty = 0;
-        if (e.x < WALL_LEFT_X + 2) penalty += 10000 + (WALL_LEFT_X + 2 - e.x) * 100;
-        if (e.y < WALL_TOP_Y + 2) penalty += 10000 + (WALL_TOP_Y + 2 - e.y) * 100;
-        // Prefer realistic elbow tucked near back wall side (inside room)
+        // PRIORITY #1 (HARD): NEVER flip elbow to the front of the screen or cross monitor line!
+        const dotFront = (e.x - vx) * frontNx + (e.y - vy) * frontNy;
+        if (dotFront > 0) penalty += 50000 + dotFront * 100;
+        if (mE1x !== undefined && (
+            segIntersect(cx, cy, e.x, e.y, mE1x, mE1y, mE2x, mE2y) ||
+            segIntersect(e.x, e.y, vx, vy, mE1x, mE1y, mE2x, mE2y)
+        )) {
+          penalty += 50000;
+        }
+        // PRIORITY #2: prefer staying inside room walls (if both are behind screen)
+        if (e.x < WALL_LEFT_X + 2) penalty += 500 + (WALL_LEFT_X + 2 - e.x) * 20;
+        if (e.y < WALL_TOP_Y + 2) penalty += 500 + (WALL_TOP_Y + 2 - e.y) * 20;
+        // Tie-breaker: tuck elbow neatly closer to clamp rail
         if (wallPref === 'left') penalty += Math.abs(e.x - cx) * 0.4;
         else penalty += Math.abs(e.y - cy) * 0.4;
         return penalty;
       };
 
       const best = scoreElbow(eA) <= scoreElbow(eB) ? eA : eB;
+      const hitsLeft = best.x < WALL_LEFT_X + 1;
+      const hitsTop = best.y < WALL_TOP_Y + 1;
+      const isWallHit = hitsLeft || hitsTop;
       seg.setAttribute('points', `${cx},${cy} ${best.x},${best.y} ${vx},${vy}`);
-      seg.setAttribute('stroke', '#38bdf8');
-      seg.removeAttribute('stroke-dasharray');
+      seg.setAttribute('stroke', isWallHit ? '#f59e0b' : '#38bdf8');
+      if (isWallHit) seg.setAttribute('stroke-dasharray', '4,3');
+      else seg.removeAttribute('stroke-dasharray');
       elbow.setAttribute('cx', best.x);
       elbow.setAttribute('cy', best.y);
-      elbow.setAttribute('fill', '#0284c7');
-      return dist / SCALE;
+      elbow.setAttribute('fill', isWallHit ? '#f59e0b' : '#0284c7');
+      return { dist: dist / SCALE, wallHit: hitsLeft ? 'left' : (hitsTop ? 'top' : '') };
     }
 
     function setLampMode(mode) {
@@ -849,6 +886,12 @@
         badge.textContent = `⚠ ${monWallWarn}`;
         badge.style.background = '#dc2626';
         document.getElementById('statusHint').textContent = 'Giảm góc xoay hoặc tăng độ Vươn để né tường/rèm.';
+      } else if (armWallWarn) {
+        panel.style.borderColor = '#d97706';
+        panel.style.background = 'rgba(245,158,11,0.12)';
+        badge.textContent = '⚠ Khuỷu ARM cấn tường';
+        badge.style.background = '#d97706';
+        document.getElementById('statusHint').textContent = armWallWarn;
       } else if (longDepth >= 50) {
         const dc = seatGapD <= 60 ? '#dc2626' : '#d97706';
         panel.style.borderColor = dc;
@@ -898,20 +941,13 @@
       const rad1 = (a1 * Math.PI) / 180;
       const v1x = m1x - Math.cos(rad1) * VESA_OFFSET_PX;
       const v1y = m1y - Math.sin(rad1) * VESA_OFFSET_PX;
-      document.getElementById('arm1Clamp').setAttribute('x', c1x - 6);
-      document.getElementById('arm1Clamp').setAttribute('y', c1y - 6);
-      arm1Dist = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, v1x, v1y, 'left');
-
       const c2x = X0 + a2Pos * SCALE, c2y = Y0;
       const m2x = 214 + dx2;
       const rad2 = (a2 * Math.PI) / 180;
       const v2x = m2x + Math.sin(rad2) * VESA_OFFSET_PX;
       const v2y = m2y - Math.cos(rad2) * VESA_OFFSET_PX;
-      document.getElementById('arm2Clamp').setAttribute('x', c2x - 6);
-      document.getElementById('arm2Clamp').setAttribute('y', c2y - 6);
-      arm2Dist = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, v2x, v2y, 'top');
 
-      // Check real rotated 24" monitor endpoints against left wall & window/curtain wall
+      // Compute exact rotated 24" monitor endpoints FIRST for IK intersection guard & wall check
       const m1e1x = m1x - Math.sin(rad1) * MON_HALF_PX;
       const m1e1y = m1y + Math.cos(rad1) * MON_HALF_PX;
       const m1e2x = m1x + Math.sin(rad1) * MON_HALF_PX;
@@ -920,6 +956,27 @@
       const m2e1y = m2y - Math.sin(rad2) * MON_HALF_PX;
       const m2e2x = m2x + Math.cos(rad2) * MON_HALF_PX;
       const m2e2y = m2y + Math.sin(rad2) * MON_HALF_PX;
+
+      document.getElementById('arm1Clamp').setAttribute('x', c1x - 6);
+      document.getElementById('arm1Clamp').setAttribute('y', c1y - 6);
+      const res1 = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, v1x, v1y, 'left', Math.cos(rad1), Math.sin(rad1), m1e1x, m1e1y, m1e2x, m1e2y);
+      arm1Dist = res1.dist;
+
+      document.getElementById('arm2Clamp').setAttribute('x', c2x - 6);
+      document.getElementById('arm2Clamp').setAttribute('y', c2y - 6);
+      const res2 = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, v2x, v2y, 'top', -Math.sin(rad2), Math.cos(rad2), m2e1x, m2e1y, m2e2x, m2e2y);
+      arm2Dist = res2.dist;
+
+      armWallWarn = '';
+      if (res1.wallHit) {
+        armWallWarn = res1.wallHit === 'left'
+          ? 'ARM 1 khuỷu cấn tường trái — tăng độ Vươn hoặc dịch kẹp ARM'
+          : 'ARM 1 khuỷu cấn tường/rèm — tăng độ Vươn hoặc dịch kẹp ARM';
+      } else if (res2.wallHit) {
+        armWallWarn = res2.wallHit === 'top'
+          ? 'ARM 2 khuỷu cấn tường/rèm — tăng độ Vươn hoặc dịch kẹp ARM'
+          : 'ARM 2 khuỷu cấn tường trái — tăng độ Vươn hoặc dịch kẹp ARM';
+      }
 
       monWallWarn = '';
       if (Math.min(m1e1x, m1e2x) < WALL_LEFT_X) {
@@ -1127,6 +1184,10 @@
         isWarn = true;
         status = `⚠ ${monWallWarn}`;
         hint = 'Giảm góc xoay hoặc tăng độ Vươn để đầu mút màn 24″ không cấn tường/rèm';
+      } else if (!isWarn && armWallWarn) {
+        isWarn = true;
+        status = '⚠ Khuỷu ARM cấn tường';
+        hint = armWallWarn;
       }
 
       // Build light cone path (66 deg spread, radius 270px ~ 123cm)
