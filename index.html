@@ -540,10 +540,12 @@
           <polyline id="arm1Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
           <circle id="arm1Elbow" cx="61" cy="200" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
           <rect id="arm1Clamp" x="55" y="246" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
+          <circle id="arm1VesaDot" cx="76" cy="183" r="3.4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4" />
 
           <polyline id="arm2Seg" points="" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" />
           <circle id="arm2Elbow" cx="215" cy="68" r="3.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1" />
           <rect id="arm2Clamp" x="209" y="53" width="12" height="12" rx="2" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1" />
+          <circle id="arm2VesaDot" cx="214" cy="72" r="3.4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.4" />
         </g>
 
         <!-- Lớp trên: 2 Màn hình 24″ kèm luồng sáng nhẹ hắt ra mặt trước -->
@@ -778,7 +780,7 @@
              ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy);
     }
 
-    function drawArmLink(segId, elbowId, cx, cy, vx, vy, wallPref, frontNx, frontNy, mE1x, mE1y, mE2x, mE2y) {
+    function drawArmLink(segId, elbowId, vesaId, cx, cy, vx, vy, wallPref, frontNx, frontNy, mE1x, mE1y, mE2x, mE2y) {
       const L1 = ARM_L1 * SCALE;
       const L2 = ARM_L2 * SCALE;
       const dx = vx - cx, dy = vy - cy;
@@ -787,9 +789,17 @@
       const elbow = document.getElementById(elbowId);
 
       // Over max reach (> 49cm): straight red dashed line
+      const vesaDot = document.getElementById(vesaId);
+      if (vesaDot) {
+        vesaDot.setAttribute('cx', vx);
+        vesaDot.setAttribute('cy', vy);
+      }
+
       if (dist > L1 + L2) {
-        const mx = cx + (dx / Math.max(dist, 0.01)) * L1;
-        const my = cy + (dy / Math.max(dist, 0.01)) * L1;
+        let mx = cx + (dx / Math.max(dist, 0.01)) * L1;
+        let my = cy + (dy / Math.max(dist, 0.01)) * L1;
+        const projO = (mx - vx) * frontNx + (my - vy) * frontNy;
+        if (projO > 0) { mx -= projO * frontNx; my -= projO * frontNy; }
         seg.setAttribute('points', `${cx},${cy} ${mx},${my} ${vx},${vy}`);
         seg.setAttribute('stroke', '#ef4444');
         seg.setAttribute('stroke-dasharray', '4,3');
@@ -887,6 +897,13 @@
           ey = Math.max(minY, ey);
           best = evalElbow({ x: ex, y: ey });
         }
+      }
+
+      // UNIVERSAL HARD PLANE LOCK: elbow can NEVER go farther forward than VESA dot along screen normal
+      const proj = (best.x - vx) * frontNx + (best.y - vy) * frontNy;
+      if (proj > 0) {
+        best.x -= proj * frontNx;
+        best.y -= proj * frontNy;
       }
 
       const isWarnArm = tightWall || best.badFoldAngle;
@@ -1018,12 +1035,12 @@
 
       document.getElementById('arm1Clamp').setAttribute('x', c1x - 6);
       document.getElementById('arm1Clamp').setAttribute('y', c1y - 6);
-      const res1 = drawArmLink('arm1Seg', 'arm1Elbow', c1x, c1y, v1x, v1y, 'left', Math.cos(rad1), Math.sin(rad1), m1e1x, m1e1y, m1e2x, m1e2y);
+      const res1 = drawArmLink('arm1Seg', 'arm1Elbow', 'arm1VesaDot', c1x, c1y, v1x, v1y, 'left', Math.cos(rad1), Math.sin(rad1), m1e1x, m1e1y, m1e2x, m1e2y);
       arm1Dist = res1.dist;
 
       document.getElementById('arm2Clamp').setAttribute('x', c2x - 6);
       document.getElementById('arm2Clamp').setAttribute('y', c2y - 6);
-      const res2 = drawArmLink('arm2Seg', 'arm2Elbow', c2x, c2y, v2x, v2y, 'top', -Math.sin(rad2), Math.cos(rad2), m2e1x, m2e1y, m2e2x, m2e2y);
+      const res2 = drawArmLink('arm2Seg', 'arm2Elbow', 'arm2VesaDot', c2x, c2y, v2x, v2y, 'top', -Math.sin(rad2), Math.cos(rad2), m2e1x, m2e1y, m2e2x, m2e2y);
       arm2Dist = res2.dist;
 
       armWallWarn = '';
